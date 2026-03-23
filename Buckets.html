@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Buckets - Nest Egg</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#4b0082",
+          "on-primary": "#ffffff",
+          "secondary": "#2e0052",
+          "background": "#fcfae4",
+          "surface": "#ffffff",
+          "on-surface": "#2e0052",
+          "on-surface-variant": "#4c4451",
+          "outline-variant": "#cec3d3",
+          "container-low": "#f6f5df",
+          "container-high": "#e5e3ce",
+          "error": "#ff3b30",
+        },
+        fontFamily: {
+          "headline": ["Manrope", "sans-serif"],
+          "body":     ["Manrope", "sans-serif"],
+          "label":    ["Manrope", "sans-serif"],
+        },
+        borderRadius: {
+          "DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem",
+          "2xl": "2rem", "3xl": "2.5rem", "full": "9999px",
+        },
+      },
+    },
+  };
+</script>
+<style>
+  body { font-family: 'Manrope', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .modal-bg { background: rgba(46,0,82,0.4); backdrop-filter: blur(4px); }
+</style>
+</head>
+<body class="bg-background text-on-surface min-h-screen">
+
+<!-- Top bar -->
+<header class="fixed top-0 w-full z-50 bg-[#fcfae4] flex justify-between items-center px-6 py-4">
+  <div class="flex items-center gap-3">
+    <a href="/Dashboard.html" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-container-low transition-colors">
+      <span class="material-symbols-outlined text-secondary">arrow_back</span>
+    </a>
+    <h1 class="text-xl font-bold tracking-tight text-secondary font-headline">Buckets</h1>
+  </div>
+  <button id="settings-btn" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-container-low transition-colors">
+    <span class="material-symbols-outlined text-secondary">settings</span>
+  </button>
+</header>
+
+<main class="pt-24 pb-32 px-6 max-w-2xl mx-auto space-y-8">
+
+  <!-- Bucket list -->
+  <div id="bucket-list" class="space-y-4">
+    <p class="text-on-surface-variant text-sm">Loading buckets…</p>
+  </div>
+
+</main>
+
+<!-- FAB: New bucket -->
+<button id="new-bucket-btn"
+  class="fixed bottom-24 right-6 w-16 h-16 rounded-full bg-primary text-on-primary shadow-xl flex items-center justify-center active:scale-95 transition-transform z-50">
+  <span class="material-symbols-outlined text-3xl" style="font-variation-settings:'wght' 600">add</span>
+</button>
+
+<!-- Bottom nav -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-2 bg-[#fcfae4]/70 backdrop-blur-xl z-50 rounded-t-3xl border-t border-[#cec3d3]/15 shadow-[0px_-12px_32px_rgba(46,0,82,0.06)]">
+  <a class="flex flex-col items-center px-5 py-2 text-on-surface-variant hover:text-secondary" href="/Dashboard.html">
+    <span class="material-symbols-outlined mb-1">dashboard</span>
+    <span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Dashboard</span>
+  </a>
+  <a class="flex flex-col items-center px-5 py-2 text-on-surface-variant hover:text-secondary" href="/AnalysisScreen.html">
+    <span class="material-symbols-outlined mb-1">insights</span>
+    <span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Analysis</span>
+  </a>
+  <a class="flex flex-col items-center px-5 py-2 text-on-surface-variant hover:text-secondary" href="/ImportSync.html">
+    <span class="material-symbols-outlined mb-1">publish</span>
+    <span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Import</span>
+  </a>
+  <a class="flex flex-col items-center px-5 py-2 bg-primary text-white rounded-xl" href="/Buckets.html">
+    <span class="material-symbols-outlined mb-1">inventory_2</span>
+    <span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Buckets</span>
+  </a>
+</nav>
+
+<!-- ── New / Edit Bucket modal ───────────────────────────────────────────── -->
+<div id="bucket-modal" class="hidden fixed inset-0 z-[100] modal-bg flex items-end justify-center">
+  <div class="bg-surface w-full max-w-lg rounded-t-3xl p-6 space-y-5 shadow-2xl">
+    <div class="flex justify-between items-center">
+      <h2 id="modal-title" class="text-xl font-extrabold text-secondary font-headline">New Bucket</h2>
+      <button id="modal-close" class="text-on-surface-variant hover:text-secondary">
+        <span class="material-symbols-outlined">close</span>
+      </button>
+    </div>
+    <form id="bucket-form" class="space-y-4">
+      <input type="hidden" id="edit-bucket-id"/>
+      <div>
+        <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Name</label>
+        <input id="f-name" type="text" required maxlength="100"
+          class="mt-1 w-full border border-outline-variant rounded-xl px-4 py-3 text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+      </div>
+      <div>
+        <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Type</label>
+        <select id="f-type"
+          class="mt-1 w-full border border-outline-variant rounded-xl px-4 py-3 text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40">
+          <option value="spending">Spending (monthly budget)</option>
+          <option value="savings">Savings (goal)</option>
+        </select>
+      </div>
+      <div id="spending-fields">
+        <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Monthly Limit ($)</label>
+        <input id="f-monthly-limit" type="number" min="0.01" step="0.01"
+          class="mt-1 w-full border border-outline-variant rounded-xl px-4 py-3 text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+      </div>
+      <div id="savings-fields" class="hidden space-y-3">
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Goal Amount ($)</label>
+          <input id="f-target" type="number" min="0.01" step="0.01"
+            class="mt-1 w-full border border-outline-variant rounded-xl px-4 py-3 text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+        </div>
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Deadline (optional)</label>
+          <input id="f-deadline" type="date"
+            class="mt-1 w-full border border-outline-variant rounded-xl px-4 py-3 text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+        </div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Icon (Material Symbol)</label>
+          <input id="f-icon" type="text" maxlength="64" placeholder="e.g. shopping_basket"
+            class="mt-1 w-full border border-outline-variant rounded-xl px-4 py-3 text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+        </div>
+        <div>
+          <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Color</label>
+          <input id="f-color" type="color" value="#4b0082"
+            class="mt-1 w-full h-12 border border-outline-variant rounded-xl px-2 py-1 focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+        </div>
+      </div>
+      <div id="form-error" class="hidden text-error text-sm font-bold"></div>
+      <button type="submit"
+        class="w-full h-14 bg-primary text-white font-bold font-headline rounded-2xl active:scale-95 transition-all">
+        Save Bucket
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- ── Bucket detail modal ───────────────────────────────────────────────── -->
+<div id="detail-modal" class="hidden fixed inset-0 z-[100] modal-bg flex items-end justify-center">
+  <div class="bg-surface w-full max-w-lg rounded-t-3xl p-6 space-y-5 shadow-2xl max-h-[85vh] overflow-y-auto">
+    <div class="flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div id="detail-icon-wrap" class="w-10 h-10 bg-container-low rounded-xl flex items-center justify-center">
+          <span id="detail-icon" class="material-symbols-outlined text-primary">inventory_2</span>
+        </div>
+        <h2 id="detail-name" class="text-xl font-extrabold text-secondary font-headline">Bucket</h2>
+      </div>
+      <div class="flex gap-2">
+        <button id="detail-edit-btn" class="text-primary hover:text-secondary">
+          <span class="material-symbols-outlined">edit</span>
+        </button>
+        <button id="detail-archive-btn" class="text-on-surface-variant hover:text-error">
+          <span class="material-symbols-outlined">archive</span>
+        </button>
+        <button id="detail-close" class="text-on-surface-variant hover:text-secondary">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+    </div>
+    <div id="detail-summary" class="space-y-3"></div>
+    <h3 class="font-headline font-bold text-secondary text-sm uppercase tracking-wider">Recent Transactions</h3>
+    <div id="detail-transactions" class="space-y-2"></div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+let allBuckets = [];
+let currentDetailId = null;
+
+// ── Render bucket list ────────────────────────────────────────────────────────
+async function loadBuckets() {
+  const res = await apiFetch("/buckets");
+  if (!res || !res.ok) { showToast("Failed to load buckets", "error"); return; }
+  allBuckets = await res.json();
+  renderList();
+}
+
+function renderList() {
+  const el = document.getElementById("bucket-list");
+  if (!allBuckets.length) {
+    el.innerHTML = `<p class="text-on-surface-variant text-sm">No buckets yet. Tap + to create one.</p>`;
+    return;
+  }
+
+  const spending = allBuckets.filter(b => b.type === "spending");
+  const savings  = allBuckets.filter(b => b.type === "savings");
+
+  let html = "";
+
+  if (spending.length) {
+    html += `<h2 class="font-headline text-lg font-extrabold text-secondary">Spending Buckets</h2>`;
+    html += spending.map(b => {
+      const overBudget = b.remaining < 0;
+      const pct = Math.min(100, b.percentUsed ?? 0);
+      return `
+      <button onclick="openDetail(${b.id})"
+        class="w-full text-left bg-surface border border-outline-variant/20 rounded-2xl p-5 space-y-3 hover:bg-container-low transition-colors">
+        <div class="flex justify-between items-start">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-outline-variant/10"
+              style="background:${b.color ? b.color + "22" : "#f6f5df"}">
+              <span class="material-symbols-outlined ${overBudget ? "text-error" : "text-primary"}">${esc(b.icon || "wallet")}</span>
+            </div>
+            <div>
+              <p class="font-headline font-bold text-secondary">${esc(b.name)}</p>
+              <p class="text-xs text-on-surface-variant">Resets day ${b.resetDay ?? 1}</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-headline font-bold ${overBudget ? "text-error" : "text-secondary"}">${formatCents(b.remaining ?? 0)}</p>
+            <p class="text-[9px] ${overBudget ? "text-error" : "text-on-surface-variant"} font-bold uppercase tracking-tight">
+              ${overBudget ? "OVER BUDGET" : `left of ${formatCentsAbs(b.period?.allocatedAmount ?? b.monthlyLimit ?? 0)}`}
+            </p>
+          </div>
+        </div>
+        <div class="h-1.5 w-full ${overBudget ? "bg-error/10" : "bg-container-high"} rounded-full overflow-hidden">
+          <div class="h-full ${overBudget ? "bg-error" : "bg-primary"} rounded-full" style="width:${pct}%"></div>
+        </div>
+      </button>`;
+    }).join("");
+  }
+
+  if (savings.length) {
+    html += `<h2 class="font-headline text-lg font-extrabold text-secondary mt-4">Savings Goals</h2>`;
+    html += savings.map(b => {
+      const pct = Math.min(100, b.percentComplete ?? 0);
+      const done = pct >= 100;
+      return `
+      <button onclick="openDetail(${b.id})"
+        class="w-full text-left bg-surface border border-outline-variant/20 rounded-2xl p-5 space-y-3 hover:bg-container-low transition-colors">
+        <div class="flex justify-between items-start">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center border border-outline-variant/10"
+              style="background:${b.color ? b.color + "22" : "#f6f5df"}">
+              <span class="material-symbols-outlined ${done ? "text-green-600" : "text-primary"}">${esc(b.icon || "savings")}</span>
+            </div>
+            <div>
+              <p class="font-headline font-bold text-secondary">${esc(b.name)}</p>
+              <p class="text-xs text-on-surface-variant">${b.daysToDeadline !== null ? `${b.daysToDeadline} days left` : "No deadline"}</p>
+            </div>
+          </div>
+          <div class="text-right">
+            <p class="font-headline font-bold text-secondary">${formatCentsAbs(b.saved ?? 0)}</p>
+            <p class="text-[9px] text-on-surface-variant font-bold uppercase tracking-tight">of ${formatCentsAbs(b.targetAmount ?? 0)}</p>
+          </div>
+        </div>
+        <div class="h-1.5 w-full bg-container-high rounded-full overflow-hidden">
+          <div class="h-full ${done ? "bg-green-500" : "bg-primary"} rounded-full" style="width:${pct}%"></div>
+        </div>
+      </button>`;
+    }).join("");
+  }
+
+  el.innerHTML = html;
+}
+
+// ── Bucket detail ─────────────────────────────────────────────────────────────
+async function openDetail(id) {
+  currentDetailId = id;
+  const res = await apiFetch(`/buckets/${id}`);
+  if (!res || !res.ok) { showToast("Failed to load bucket", "error"); return; }
+  const b = await res.json();
+
+  document.getElementById("detail-name").textContent = b.name;
+  const iconEl = document.getElementById("detail-icon");
+  iconEl.textContent = b.icon || "inventory_2";
+  if (b.color) document.getElementById("detail-icon-wrap").style.background = b.color + "22";
+
+  let summaryHtml = "";
+  if (b.type === "spending") {
+    const overBudget = (b.remaining ?? 0) < 0;
+    summaryHtml = `
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-container-low rounded-2xl p-4 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Spent</p>
+          <p class="text-2xl font-extrabold font-headline text-secondary">${formatCentsAbs(b.spent ?? 0)}</p>
+        </div>
+        <div class="bg-container-low rounded-2xl p-4 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Remaining</p>
+          <p class="text-2xl font-extrabold font-headline ${overBudget ? "text-error" : "text-primary"}">${formatCents(b.remaining ?? 0)}</p>
+        </div>
+      </div>
+      <div class="h-2 w-full bg-container-high rounded-full overflow-hidden">
+        <div class="h-full ${overBudget ? "bg-error" : "bg-primary"} rounded-full" style="width:${Math.min(100, b.percentUsed ?? 0)}%"></div>
+      </div>
+      ${b.timeRemaining !== null ? `<p class="text-xs text-on-surface-variant">${Math.ceil((b.timeRemaining ?? 0) / 86400)} days until period resets</p>` : ""}`;
+  } else {
+    const pct = Math.min(100, b.percentComplete ?? 0);
+    summaryHtml = `
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-container-low rounded-2xl p-4 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Saved</p>
+          <p class="text-2xl font-extrabold font-headline text-primary">${formatCentsAbs(b.saved ?? 0)}</p>
+        </div>
+        <div class="bg-container-low rounded-2xl p-4 text-center">
+          <p class="text-[10px] font-bold uppercase tracking-widest text-on-surface-variant">Goal</p>
+          <p class="text-2xl font-extrabold font-headline text-secondary">${formatCentsAbs(b.targetAmount ?? 0)}</p>
+        </div>
+      </div>
+      <div class="h-2 w-full bg-container-high rounded-full overflow-hidden">
+        <div class="h-full ${pct >= 100 ? "bg-green-500" : "bg-primary"} rounded-full" style="width:${pct}%"></div>
+      </div>
+      ${b.daysToDeadline !== null ? `<p class="text-xs text-on-surface-variant">${b.daysToDeadline} days until deadline</p>` : ""}`;
+  }
+  document.getElementById("detail-summary").innerHTML = summaryHtml;
+
+  const txnEl = document.getElementById("detail-transactions");
+  if (!b.recentTransactions?.length) {
+    txnEl.innerHTML = `<p class="text-sm text-on-surface-variant">No transactions yet.</p>`;
+  } else {
+    txnEl.innerHTML = b.recentTransactions.map(t => {
+      const isCredit = t.amount > 0;
+      return `
+      <div class="flex items-center justify-between py-2 border-b border-outline-variant/10 last:border-0">
+        <div>
+          <p class="font-headline font-bold text-secondary text-sm">${esc(t.merchant)}</p>
+          <p class="text-xs text-on-surface-variant">${formatDate(t.date)}</p>
+        </div>
+        <p class="font-headline font-bold text-sm ${isCredit ? "text-primary" : "text-secondary"}">
+          ${isCredit ? "+" : ""}${formatCents(t.amount)}
+        </p>
+      </div>`;
+    }).join("");
+  }
+
+  document.getElementById("detail-modal").classList.remove("hidden");
+}
+
+document.getElementById("detail-close").onclick = () =>
+  document.getElementById("detail-modal").classList.add("hidden");
+
+document.getElementById("detail-archive-btn").onclick = async () => {
+  if (!currentDetailId) return;
+  if (!confirm("Archive this bucket? Its transaction history will be preserved.")) return;
+  const res = await apiFetch(`/buckets/${currentDetailId}`, { method: "DELETE" });
+  if (!res || !res.ok) { showToast("Archive failed", "error"); return; }
+  document.getElementById("detail-modal").classList.add("hidden");
+  showToast("Bucket archived");
+  await loadBuckets();
+};
+
+document.getElementById("detail-edit-btn").onclick = () => {
+  const b = allBuckets.find(x => x.id === currentDetailId);
+  if (!b) return;
+  document.getElementById("detail-modal").classList.add("hidden");
+  openEditModal(b);
+};
+
+// ── New / Edit bucket modal ───────────────────────────────────────────────────
+function openNewModal() {
+  document.getElementById("modal-title").textContent = "New Bucket";
+  document.getElementById("edit-bucket-id").value = "";
+  document.getElementById("bucket-form").reset();
+  document.getElementById("f-color").value = "#4b0082";
+  toggleTypeFields("spending");
+  document.getElementById("form-error").classList.add("hidden");
+  document.getElementById("bucket-modal").classList.remove("hidden");
+}
+
+function openEditModal(b) {
+  document.getElementById("modal-title").textContent = "Edit Bucket";
+  document.getElementById("edit-bucket-id").value = b.id;
+  document.getElementById("f-name").value = b.name;
+  document.getElementById("f-type").value = b.type;
+  document.getElementById("f-icon").value = b.icon ?? "";
+  document.getElementById("f-color").value = b.color ?? "#4b0082";
+  if (b.type === "spending") {
+    document.getElementById("f-monthly-limit").value = ((b.monthlyLimit ?? 0) / 100).toFixed(2);
+  } else {
+    document.getElementById("f-target").value = ((b.targetAmount ?? 0) / 100).toFixed(2);
+    if (b.deadline) {
+      document.getElementById("f-deadline").value =
+        new Date(b.deadline * 1000).toISOString().slice(0, 10);
+    }
+  }
+  toggleTypeFields(b.type);
+  document.getElementById("form-error").classList.add("hidden");
+  document.getElementById("bucket-modal").classList.remove("hidden");
+}
+
+function toggleTypeFields(type) {
+  document.getElementById("spending-fields").classList.toggle("hidden", type !== "spending");
+  document.getElementById("savings-fields").classList.toggle("hidden", type !== "savings");
+  document.getElementById("f-type").value = type;
+}
+
+document.getElementById("f-type").onchange = (e) => toggleTypeFields(e.target.value);
+document.getElementById("new-bucket-btn").onclick = openNewModal;
+document.getElementById("modal-close").onclick = () =>
+  document.getElementById("bucket-modal").classList.add("hidden");
+
+document.getElementById("bucket-form").onsubmit = async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById("form-error");
+  errorEl.classList.add("hidden");
+
+  const id       = document.getElementById("edit-bucket-id").value;
+  const type     = document.getElementById("f-type").value;
+  const name     = document.getElementById("f-name").value.trim();
+  const icon     = document.getElementById("f-icon").value.trim() || undefined;
+  const color    = document.getElementById("f-color").value || undefined;
+
+  const body = { name, type, icon, color };
+
+  if (type === "spending") {
+    const limit = parseFloat(document.getElementById("f-monthly-limit").value);
+    if (!limit || limit <= 0) { errorEl.textContent = "Monthly limit is required."; errorEl.classList.remove("hidden"); return; }
+    body.monthlyLimit = Math.round(limit * 100);
+  } else {
+    const target = parseFloat(document.getElementById("f-target").value);
+    if (!target || target <= 0) { errorEl.textContent = "Goal amount is required."; errorEl.classList.remove("hidden"); return; }
+    body.targetAmount = Math.round(target * 100);
+    const deadlineVal = document.getElementById("f-deadline").value;
+    if (deadlineVal) body.deadline = Math.floor(new Date(deadlineVal).getTime() / 1000);
+  }
+
+  const isEdit = !!id;
+  const res = await apiFetch(isEdit ? `/buckets/${id}` : "/buckets", {
+    method: isEdit ? "PUT" : "POST",
+    body,
+  });
+
+  if (!res) return;
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    errorEl.textContent = err.error ?? "An error occurred.";
+    errorEl.classList.remove("hidden");
+    return;
+  }
+
+  document.getElementById("bucket-modal").classList.add("hidden");
+  showToast(isEdit ? "Bucket updated" : "Bucket created");
+  await loadBuckets();
+};
+
+// ── Deep-link: ?id=X opens detail immediately ────────────────────────────────
+async function init() {
+  await loadBuckets();
+  const params = new URLSearchParams(location.search);
+  const idParam = params.get("id");
+  if (idParam) openDetail(Number(idParam));
+}
+
+init();
+</script>
+</body>
+</html>

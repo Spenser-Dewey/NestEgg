@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Import - Nest Egg</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#2e0052",
+              "on-primary-fixed": "#2c0050",
+              "error": "#ba1a1a",
+              "on-primary-fixed-variant": "#622599",
+              "surface-container-lowest": "#ffffff",
+              "on-surface": "#1c1c0f",
+              "inverse-surface": "#313123",
+              "inverse-primary": "#ddb7ff",
+              "secondary-fixed-dim": "#d8bcef",
+              "tertiary-fixed-dim": "#ffb59c",
+              "on-secondary": "#ffffff",
+              "on-tertiary-fixed-variant": "#822800",
+              "on-background": "#1c1c0f",
+              "on-error-container": "#93000a",
+              "surface": "#fcfae4",
+              "surface-dim": "#dddbc6",
+              "surface-tint": "#7b41b3",
+              "on-primary": "#ffffff",
+              "on-secondary-fixed-variant": "#543d69",
+              "primary-fixed": "#f0dbff",
+              "tertiary-container": "#5e1a00",
+              "background": "#fcfae4",
+              "on-tertiary-container": "#f27547",
+              "inverse-on-surface": "#f4f2dc",
+              "outline-variant": "#cec3d3",
+              "surface-container-highest": "#e5e3ce",
+              "tertiary": "#3a0d00",
+              "primary-fixed-dim": "#ddb7ff",
+              "secondary-fixed": "#f0dbff",
+              "on-tertiary": "#ffffff",
+              "surface-bright": "#fcfae4",
+              "on-error": "#ffffff",
+              "secondary": "#6c5582",
+              "surface-container-low": "#f6f5df",
+              "surface-container": "#f1efd9",
+              "on-surface-variant": "#4c4451",
+              "tertiary-fixed": "#ffdbcf",
+              "error-container": "#ffdad6",
+              "on-tertiary-fixed": "#380c00",
+              "on-secondary-container": "#69527f",
+              "outline": "#7d7483",
+              "on-primary-container": "#ba7ef4",
+              "on-secondary-fixed": "#26113a",
+              "primary-container": "#4b0082",
+              "secondary-container": "#e7c9fe",
+              "surface-container-high": "#ebe9d4",
+              "surface-variant": "#e5e3ce"
+            },
+            fontFamily: {
+              "headline": ["Manrope", "sans-serif"],
+              "body": ["Manrope", "sans-serif"],
+              "label": ["Manrope", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        body { font-family: 'Manrope', sans-serif; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-surface text-on-surface min-h-screen pb-32">
+<!-- TopAppBar -->
+<header class="bg-[#fcfae4] dark:bg-slate-950 flex justify-between items-center w-full px-6 py-4 sticky top-0 z-50">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-full bg-surface-container-highest flex items-center justify-center overflow-hidden">
+<img alt="User profile avatar" data-alt="User profile circular avatar placeholder" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdoZ3t1QunRO2AGVFcSrxQ4HbBYi5DMpUkyqWowV9dYjnbwcZA7GGlYkyoawb7ql-VFAtt1eikSJ3dN6YY11ImFF4YlZsWJBM44NRt7EN-RPluxLDGE84_8GXrqlueXLazbxiZZ7zuQzF1u1n4qpG7hJSUBaz-3adz96-z12TIfHhdFNzCnc0Fy040t3T-ZLqig6w6TQxpvy40GzdTJwTxrPyYKCXw6zYu1-H-pOUyOdlfbjO5q5ffovArOFtKYKvqLH3l591N9Ns"/>
+</div>
+<h1 class="text-xl font-extrabold tracking-tighter text-[#2e0052] dark:text-indigo-300">Nest Egg</h1>
+</div>
+<button class="text-[#2e0052] dark:text-indigo-400 hover:bg-[#f6f5df] transition-colors p-2 rounded-xl active:scale-95 duration-150">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</header>
+<main class="px-6 py-8 max-w-4xl mx-auto">
+<!-- Editorial Header Section -->
+<section class="mb-12">
+<p class="font-label text-on-surface-variant text-sm uppercase tracking-widest mb-2">Data Intake</p>
+<h2 class="font-headline text-4xl md:text-5xl font-bold text-primary tracking-tight leading-tight mb-4">
+                Import <br/>Financial Records.
+            </h2>
+<p class="text-on-surface-variant max-w-md text-lg leading-relaxed">
+                Connect your accounts or archive your physical statements into your digital ledger.
+            </p>
+</section>
+<!-- Import Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+<!-- Primary Upload Area (PDF) -->
+<div class="md:col-span-8 group cursor-pointer">
+<div class="relative bg-surface-container-lowest rounded-[2rem] p-8 md:p-12 shadow-[0px_12px_32px_rgba(46,0,82,0.06)] overflow-hidden transition-all hover:translate-y-[-4px]">
+<div class="absolute top-0 right-0 w-32 h-32 bg-primary-container/5 rounded-bl-full pointer-events-none"></div>
+<div class="flex flex-col items-center text-center space-y-6">
+<div class="w-20 h-20 bg-primary-fixed flex items-center justify-center rounded-3xl shadow-inner">
+<span class="material-symbols-outlined text-primary text-4xl" data-icon="upload_file">upload_file</span>
+</div>
+<div class="space-y-2">
+<h3 class="font-headline text-2xl font-bold text-primary">PDF Bank Statement</h3>
+<p class="text-on-surface-variant max-w-xs mx-auto">
+                                Drag and drop your monthly statements here. Supports PDF, CSV, and QFX formats.
+                            </p>
+</div>
+<label class="bg-primary-container text-white px-8 py-4 rounded-full font-bold text-lg hover:shadow-lg transition-all active:scale-95 flex items-center gap-2 cursor-pointer">
+  <span>Select Files</span>
+  <span class="material-symbols-outlined text-sm" data-icon="arrow_forward">arrow_forward</span>
+  <input id="file-input" type="file" accept=".pdf,.csv,.qfx,.ofx" class="hidden"/>
+</label>
+<p id="upload-status" class="text-on-surface-variant text-sm mt-2"></p>
+</div>
+</div>
+</div>
+<!-- Priority Action / Status Card -->
+<div class="md:col-span-4 space-y-6">
+<div id="pending-section" class="hidden bg-on-tertiary-container/10 rounded-[2rem] p-6 border-2 border-dashed border-on-tertiary-container/20">
+<h4 class="text-on-tertiary-container font-bold mb-2 flex items-center gap-2">
+<span class="material-symbols-outlined text-sm" data-icon="priority_high">priority_high</span>
+                        Pending Review
+                    </h4>
+<p id="pending-text" class="text-on-surface-variant text-sm mb-6"></p>
+<a href="/Buckets.html" class="block w-full bg-on-tertiary-container text-white py-4 rounded-xl font-bold shadow-md hover:bg-[#d45d31] transition-colors active:scale-95 text-center">
+                        Assign in Buckets
+                    </a>
+</div>
+<div class="bg-surface-container-low rounded-[2rem] p-6">
+<h4 class="text-primary font-bold mb-4">Direct Sync</h4>
+
+<!-- Saved connections (populated by JS) -->
+<div id="sync-connections" class="space-y-3 mb-4">
+  <p class="text-on-surface-variant text-sm">Loading…</p>
+</div>
+
+<!-- Add institution button -->
+<button id="sync-add-btn" class="w-full text-primary font-bold text-sm py-2 hover:bg-surface-dim rounded-lg transition-colors">
+  + Add New Institution
+</button>
+
+<!-- Add institution form (hidden by default) -->
+<div id="sync-add-form" class="hidden mt-4 space-y-3">
+  <select id="sync-institution" class="w-full text-sm bg-surface-container-lowest border border-outline-variant/50 rounded-xl px-3 py-2 text-on-surface focus:outline-none focus:border-primary">
+    <option value="">Select institution…</option>
+    <!-- populated by JS -->
+    <option value="custom">Custom (enter OFX details)</option>
+  </select>
+
+  <!-- Custom-only fields -->
+  <div id="sync-custom-fields" class="hidden space-y-3">
+    <input id="sync-inst-name" type="text" placeholder="Institution name" class="w-full text-sm bg-surface-container-lowest border border-outline-variant/50 rounded-xl px-3 py-2 focus:outline-none focus:border-primary"/>
+    <input id="sync-ofx-url"   type="url"  placeholder="OFX URL (https://ofx.yourbank.com/…)" class="w-full text-sm bg-surface-container-lowest border border-outline-variant/50 rounded-xl px-3 py-2 focus:outline-none focus:border-primary"/>
+    <input id="sync-fi-org"    type="text" placeholder="FI Org (e.g. Discover)" class="w-full text-sm bg-surface-container-lowest border border-outline-variant/50 rounded-xl px-3 py-2 focus:outline-none focus:border-primary"/>
+    <input id="sync-fi-id"     type="text" placeholder="FI ID (e.g. 7101)" class="w-full text-sm bg-surface-container-lowest border border-outline-variant/50 rounded-xl px-3 py-2 focus:outline-none focus:border-primary"/>
+  </div>
+
+  <input id="sync-nickname"    type="text"     placeholder="Nickname (e.g. Discover Checking)" class="w-full text-sm bg-surface-container-lowest border border-outline-variant/50 rounded-xl px-3 py-2 focus:outline-none focus:border-primary"/>
+  <input id="sync-username"    type="text"     placeholder="Online banking username" autocomplete="username" class="w-full text-sm bg-surface-container-lowest border border-outline-variant/50 rounded-xl px-3 py-2 focus:outline-none focus:border-primary"/>
+  <input id="sync-password"    type="password" placeholder="Online banking password" autocomplete="current-password" class="w-full text-sm bg-surface-container-lowest border border-outline-variant/50 rounded-xl px-3 py-2 focus:outline-none focus:border-primary"/>
+  <input id="sync-account-id"  type="text"     placeholder="Account number / ID" class="w-full text-sm bg-surface-container-lowest border border-outline-variant/50 rounded-xl px-3 py-2 focus:outline-none focus:border-primary"/>
+  <select id="sync-acct-type" class="w-full text-sm bg-surface-container-lowest border border-outline-variant/50 rounded-xl px-3 py-2 text-on-surface focus:outline-none focus:border-primary">
+    <option value="CHECKING">Checking</option>
+    <option value="SAVINGS">Savings</option>
+    <option value="CREDITLINE">Credit Card</option>
+  </select>
+
+  <div class="flex gap-2 pt-1">
+    <button id="sync-save-btn" class="flex-1 bg-primary-container text-white py-2 rounded-xl font-bold text-sm hover:shadow transition-all active:scale-95">Save</button>
+    <button id="sync-cancel-btn" class="flex-1 py-2 rounded-xl font-bold text-sm text-on-surface-variant hover:bg-surface-dim transition-colors">Cancel</button>
+  </div>
+  <p id="sync-form-error" class="hidden text-error text-xs"></p>
+</div>
+</div>
+</div>
+<!-- Recent Imports List -->
+<div class="md:col-span-12 mt-8">
+<h3 class="font-headline text-2xl font-bold text-primary mb-6 ml-2">Recent Activity</h3>
+<div id="import-history" class="bg-surface-container-low rounded-[2rem] overflow-hidden">
+  <p class="p-6 text-on-surface-variant text-sm">Loading import history…</p>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-2 bg-[#fcfae4]/70 backdrop-blur-xl border-t border-[#cec3d3]/15 shadow-[0px_-12px_32px_rgba(46,0,82,0.06)] rounded-t-3xl z-50">
+<a class="flex flex-col items-center justify-center text-[#4c4451] px-5 py-2 hover:text-[#2e0052] transition-all" href="/Dashboard.html">
+<span class="material-symbols-outlined mb-1" data-icon="dashboard">dashboard</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#4c4451] px-5 py-2 hover:text-[#2e0052] transition-all" href="/AnalysisScreen.html">
+<span class="material-symbols-outlined mb-1" data-icon="insights">insights</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider">Analysis</span>
+</a>
+<a class="flex flex-col items-center justify-center bg-[#4b0082] text-white rounded-xl px-5 py-2 transition-all" href="/ImportSync.html">
+<span class="material-symbols-outlined mb-1" data-icon="publish">publish</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider">Import</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#4c4451] px-5 py-2 hover:text-[#2e0052] transition-all" href="/Buckets.html">
+<span class="material-symbols-outlined mb-1" data-icon="inventory_2">inventory_2</span>
+<span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider">Buckets</span>
+</a>
+</nav>
+<script src="/js/api.js"></script>
+<script>
+const FORMAT_ICON = { pdf: "description", csv: "table_chart", qfx: "account_balance" };
+const STATUS_STYLE = {
+  complete:   "bg-surface-container-highest text-primary",
+  pending:    "bg-yellow-100 text-yellow-800",
+  processing: "bg-blue-100 text-blue-800",
+  error:      "bg-tertiary-fixed text-on-tertiary-fixed-variant",
+};
+
+async function loadHistory() {
+  const [histRes, pendRes] = await Promise.all([
+    apiFetch("/import/history"),
+    apiFetch("/import/pending"),
+  ]);
+
+  // Pending card
+  if (pendRes && pendRes.ok) {
+    const pend = await pendRes.json();
+    const count = Array.isArray(pend.data) ? pend.total ?? pend.data.length : 0;
+    if (count > 0) {
+      document.getElementById("pending-text").textContent =
+        `You have ${count} transaction${count !== 1 ? "s" : ""} waiting for categorization.`;
+      document.getElementById("pending-section").classList.remove("hidden");
+    }
+  }
+
+  // History list
+  const histEl = document.getElementById("import-history");
+  if (!histRes || !histRes.ok) {
+    histEl.innerHTML = `<p class="p-6 text-on-surface-variant text-sm">Import history unavailable.</p>`;
+    return;
+  }
+  const hist = await histRes.json();
+  const items = Array.isArray(hist) ? hist : (hist.data ?? []);
+  if (!items.length) {
+    histEl.innerHTML = `<p class="p-6 text-on-surface-variant text-sm">No imports yet. Upload a statement above to get started.</p>`;
+    return;
+  }
+  histEl.innerHTML = `<div class="divide-y divide-outline-variant/15">` +
+    items.map(imp => {
+      const icon = FORMAT_ICON[imp.format] ?? "description";
+      const statusClass = STATUS_STYLE[imp.status] ?? STATUS_STYLE.pending;
+      const date = formatDate(imp.createdAt);
+      const detail = imp.status === "error"
+        ? `Failed • ${esc(imp.errorMessage ?? "Unknown error")}`
+        : `${date} • ${imp.transactionCount ?? 0} transactions`;
+      return `
+      <div class="p-6 flex items-center justify-between hover:bg-surface-dim transition-colors group">
+        <div class="flex items-center gap-6">
+          <div class="w-12 h-12 bg-surface-container-highest rounded-full flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+            <span class="material-symbols-outlined">${icon}</span>
+          </div>
+          <div>
+            <p class="font-bold text-primary">${esc(imp.filename)}</p>
+            <p class="text-on-surface-variant text-sm">${detail}</p>
+          </div>
+        </div>
+        <span class="${statusClass} px-3 py-1 rounded-full text-xs font-bold uppercase tracking-widest capitalize">${esc(imp.status)}</span>
+      </div>`;
+    }).join("") + `</div>`;
+}
+
+// File upload handler (import backend wired in Phase 9)
+document.getElementById("file-input").onchange = async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const statusEl = document.getElementById("upload-status");
+  statusEl.textContent = `Uploading ${file.name}…`;
+
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch("/import/upload", {
+    method: "POST",
+    credentials: "same-origin",
+    body: formData,
+  });
+
+  if (!res) return;
+  if (res.status === 401) { window.location.href = "/login.html"; return; }
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    statusEl.textContent = `Upload failed: ${err.error ?? res.statusText}`;
+    return;
+  }
+  statusEl.textContent = `${file.name} uploaded. Processing…`;
+  e.target.value = "";
+  setTimeout(() => { statusEl.textContent = ""; loadHistory(); }, 2000);
+};
+
+loadHistory();
+
+// ── Direct Sync ───────────────────────────────────────────────────────────────
+
+const STATUS_ICON = { active: "check_circle", pending: "pending", error: "error" };
+const STATUS_COLOR = { active: "text-green-700", pending: "text-on-surface-variant", error: "text-error" };
+
+async function loadConnections() {
+  const el = document.getElementById("sync-connections");
+  const res = await apiFetch("/sync/connections");
+  if (!res || !res.ok) {
+    el.innerHTML = `<p class="text-on-surface-variant text-sm">Unavailable.</p>`;
+    return;
+  }
+  const conns = await res.json();
+  if (!conns.length) {
+    el.innerHTML = `<p class="text-on-surface-variant text-sm">No connections yet.</p>`;
+    return;
+  }
+  el.innerHTML = conns.map(c => {
+    const icon  = STATUS_ICON[c.status]  ?? "pending";
+    const color = STATUS_COLOR[c.status] ?? "text-on-surface-variant";
+    const syncedLabel = c.lastSyncAt
+      ? `Last synced ${formatDate(c.lastSyncAt)}`
+      : "Never synced";
+    return `
+    <div class="flex items-center gap-3 bg-surface-container-lowest p-3 rounded-xl" data-conn-id="${c.id}">
+      <span class="material-symbols-outlined ${color} text-lg">${icon}</span>
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-bold text-primary truncate">${esc(c.nickname)}</p>
+        <p class="text-[10px] text-on-surface-variant uppercase tracking-tighter">${esc(syncedLabel)}</p>
+        ${c.status === "error" ? `<p class="text-[10px] text-error truncate">${esc(c.errorMessage ?? "")}</p>` : ""}
+      </div>
+      <button class="sync-now-btn text-primary text-xs font-bold px-2 py-1 hover:bg-surface-dim rounded-lg transition-colors" data-id="${c.id}">Sync</button>
+      <button class="sync-del-btn text-on-surface-variant text-xs px-1 py-1 hover:text-error rounded-lg transition-colors" data-id="${c.id}" title="Remove">
+        <span class="material-symbols-outlined text-sm">delete</span>
+      </button>
+    </div>`;
+  }).join("");
+
+  el.querySelectorAll(".sync-now-btn").forEach(btn => {
+    btn.addEventListener("click", () => triggerSync(Number(btn.dataset.id)));
+  });
+  el.querySelectorAll(".sync-del-btn").forEach(btn => {
+    btn.addEventListener("click", () => deleteConnection(Number(btn.dataset.id)));
+  });
+}
+
+async function triggerSync(id) {
+  showToast("Syncing…", "info");
+  const res = await apiFetch(`/sync/connections/${id}/sync`, { method: "POST" });
+  if (!res || !res.ok) {
+    const err = await res?.json().catch(() => ({}));
+    showToast(err?.error ?? "Sync failed", "error");
+  } else {
+    const data = await res.json();
+    showToast(
+      data.newTransactions > 0
+        ? `${data.newTransactions} new transaction${data.newTransactions !== 1 ? "s" : ""} imported`
+        : "Already up to date",
+      "success",
+    );
+    loadConnections();
+    loadHistory();
+  }
+}
+
+async function deleteConnection(id) {
+  const res = await apiFetch(`/sync/connections/${id}`, { method: "DELETE" });
+  if (!res || !res.ok) {
+    showToast("Could not remove connection", "error");
+  } else {
+    showToast("Connection removed", "success");
+    loadConnections();
+  }
+}
+
+// Populate institution dropdown from API
+async function initInstitutionDropdown() {
+  const sel = document.getElementById("sync-institution");
+  const res = await apiFetch("/sync/institutions");
+  if (!res || !res.ok) return;
+  const institutions = await res.json();
+  // Insert before the "Custom" option
+  const customOpt = sel.querySelector("option[value='custom']");
+  institutions.forEach(inst => {
+    const opt = document.createElement("option");
+    opt.value = inst.key;
+    opt.textContent = inst.name;
+    opt.dataset.acctType = inst.acctType;
+    sel.insertBefore(opt, customOpt);
+  });
+}
+
+// Show/hide custom fields and pre-fill account type
+document.getElementById("sync-institution").addEventListener("change", function () {
+  const isCustom = this.value === "custom";
+  document.getElementById("sync-custom-fields").classList.toggle("hidden", !isCustom);
+  if (!isCustom && this.value) {
+    const selected = this.options[this.selectedIndex];
+    document.getElementById("sync-acct-type").value = selected.dataset.acctType || "CHECKING";
+  }
+});
+
+document.getElementById("sync-add-btn").addEventListener("click", () => {
+  document.getElementById("sync-add-form").classList.remove("hidden");
+  document.getElementById("sync-add-btn").classList.add("hidden");
+});
+
+document.getElementById("sync-cancel-btn").addEventListener("click", () => {
+  document.getElementById("sync-add-form").classList.add("hidden");
+  document.getElementById("sync-add-btn").classList.remove("hidden");
+  document.getElementById("sync-form-error").classList.add("hidden");
+});
+
+document.getElementById("sync-save-btn").addEventListener("click", async () => {
+  const errEl = document.getElementById("sync-form-error");
+  errEl.classList.add("hidden");
+
+  const institutionKey = document.getElementById("sync-institution").value;
+  const nickname   = document.getElementById("sync-nickname").value.trim();
+  const username   = document.getElementById("sync-username").value.trim();
+  const password   = document.getElementById("sync-password").value;
+  const accountId  = document.getElementById("sync-account-id").value.trim();
+  const accountType = document.getElementById("sync-acct-type").value;
+
+  if (!institutionKey || !nickname || !username || !password || !accountId) {
+    errEl.textContent = "All fields are required.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  const body = { institutionKey, nickname, username, password, accountId, accountType };
+
+  if (institutionKey === "custom") {
+    body.institutionName = document.getElementById("sync-inst-name").value.trim();
+    body.ofxUrl          = document.getElementById("sync-ofx-url").value.trim();
+    body.fiOrg           = document.getElementById("sync-fi-org").value.trim();
+    body.fiId            = document.getElementById("sync-fi-id").value.trim();
+    if (!body.institutionName || !body.ofxUrl || !body.fiOrg || !body.fiId) {
+      errEl.textContent = "All custom institution fields are required.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+  }
+
+  const saveBtn = document.getElementById("sync-save-btn");
+  saveBtn.textContent = "Saving…";
+  saveBtn.disabled = true;
+
+  const res = await apiFetch("/sync/connections", {
+    method:  "POST",
+    headers: { "Content-Type": "application/json" },
+    body:    JSON.stringify(body),
+  });
+
+  saveBtn.textContent = "Save";
+  saveBtn.disabled = false;
+
+  if (!res || !res.ok) {
+    const err = await res?.json().catch(() => ({}));
+    errEl.textContent = err?.error ?? "Failed to save connection.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  showToast("Connection saved", "success");
+  document.getElementById("sync-add-form").classList.add("hidden");
+  document.getElementById("sync-add-btn").classList.remove("hidden");
+  // Reset form
+  ["sync-institution","sync-nickname","sync-username","sync-password","sync-account-id",
+   "sync-inst-name","sync-ofx-url","sync-fi-org","sync-fi-id"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el.tagName === "SELECT") el.selectedIndex = 0;
+    else el.value = "";
+  });
+  document.getElementById("sync-custom-fields").classList.add("hidden");
+  loadConnections();
+});
+
+initInstitutionDropdown();
+loadConnections();
+</script>
+</body></html>

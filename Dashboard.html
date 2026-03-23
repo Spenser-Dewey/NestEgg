@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Nest Egg - Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "background": "#fcfae4",
+              "primary": "#4b0082", // Deep Purple
+              "on-primary": "#ffffff",
+              "secondary": "#2e0052", // Darker Purple
+              "surface": "#ffffff",
+              "on-surface": "#2e0052",
+              "on-surface-variant": "#4c4451",
+              "outline-variant": "#cec3d3",
+              "error": "#ff3b30", // Vibrant Accent for over-budget
+              "container-low": "#f6f5df",
+              "container-high": "#e5e3ce",
+            },
+            fontFamily: {
+              "headline": ["Manrope", "sans-serif"],
+              "body": ["Manrope", "sans-serif"],
+              "label": ["Manrope", "sans-serif"]
+            },
+            borderRadius: {
+              "DEFAULT": "0.5rem",
+              "lg": "1rem",
+              "xl": "1.5rem",
+              "2xl": "2rem",
+              "3xl": "2.5rem",
+              "full": "9999px"
+            },
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Manrope', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .material-symbols-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen">
+<!-- TopAppBar (from COMPONENTS_7) -->
+<header class="fixed top-0 left-0 w-full z-50 bg-[#fcfae4] dark:bg-slate-950 flex justify-between items-center px-6 py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-container-high flex items-center justify-center overflow-hidden">
+<img alt="User" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAuc50M-Zq0Pab8uptHWmlitB2OhCMss-6v58ZG9E8LsJeYPUNw29v0GilAymWchmLQlLE8OrHVqiwqMyWQs-C0AZA3-WjU9aZsnpkYZo094xLXH-pt8-RCESIXVlsNC_epp0ZSeflZiXx0SesDZE2Oiy_UI8kHngqRxJ74gCwgDFnjVxxesQUKKAnMbTKjSYJDcLL2lQ9XP4jXJz_srBByLBV5vFFpFlxbbNlI0FA3M3HQL-8vCKiJCcgDTYF-XRAD_Bk856LdJv0"/>
+</div>
+<span class="text-xl font-extrabold tracking-tighter text-[#2e0052] dark:text-indigo-300 font-headline">Nest Egg</span>
+</div>
+<button class="text-[#2e0052] dark:text-indigo-400 hover:bg-[#f6f5df] dark:hover:bg-slate-800 transition-colors active:scale-95 duration-150 rounded-full p-1">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+</header>
+<main class="pt-24 pb-32 px-6 max-w-5xl mx-auto space-y-12">
+<!-- Hero Summary Section -->
+<section class="space-y-4">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+<div class="space-y-1">
+<p class="font-label text-on-surface-variant font-semibold tracking-wider text-[11px] uppercase">TOTAL BALANCE</p>
+<h1 id="total-balance" class="font-headline font-extrabold text-5xl md:text-6xl text-secondary tracking-tighter">
+                    —
+</h1>
+</div>
+<div class="flex gap-4">
+<div class="bg-container-low px-6 py-4 rounded-2xl flex flex-col border border-outline-variant/20">
+<span class="text-[10px] font-bold text-on-surface-variant tracking-widest uppercase">Monthly Spend</span>
+<span id="monthly-spend" class="text-2xl font-bold font-headline text-primary">—</span>
+</div>
+<div class="bg-primary/10 px-6 py-4 rounded-2xl flex flex-col border border-primary/10">
+<span class="text-[10px] font-bold text-primary tracking-widest uppercase">Savings Rate</span>
+<span id="savings-rate" class="text-2xl font-bold font-headline text-primary">—</span>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid Insights -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<!-- Main Pulse Chart Card -->
+<div class="md:col-span-2 bg-surface rounded-3xl p-8 space-y-8 border border-outline-variant/15 shadow-sm">
+<div class="flex justify-between items-start">
+<div>
+<h3 class="font-headline text-xl font-bold text-secondary">Weekly Flow</h3>
+<p class="text-sm text-on-surface-variant">Calm trends in spending observed.</p>
+</div>
+<span class="material-symbols-outlined text-primary/60" data-icon="auto_graph">auto_graph</span>
+</div>
+<!-- Weekly Flow Visualization -->
+<div id="weekly-flow-bars" class="h-32 flex items-end gap-2 px-2">
+<div class="flex-1 bg-container-high rounded-full h-[40%]"></div>
+<div class="flex-1 bg-container-high rounded-full h-[60%]"></div>
+<div class="flex-1 bg-primary/40 rounded-full h-[85%]"></div>
+<div class="flex-1 bg-container-high rounded-full h-[45%]"></div>
+<div class="flex-1 bg-container-high rounded-full h-[55%]"></div>
+<div class="flex-1 bg-primary rounded-full h-[100%]"></div>
+<div class="flex-1 bg-container-high rounded-full h-[30%]"></div>
+<div class="flex-1 bg-container-high rounded-full h-[50%]"></div>
+</div>
+</div>
+<!-- Side Card: Upcoming -->
+<div class="bg-primary rounded-3xl p-8 text-on-primary flex flex-col justify-between shadow-lg">
+<span class="material-symbols-outlined text-4xl material-symbols-fill" data-icon="event_repeat">event_repeat</span>
+<div class="space-y-1">
+<p class="text-[10px] font-bold opacity-80 tracking-widest uppercase">Next Planned Outflow</p>
+<p class="text-3xl font-bold font-headline">$850.00</p>
+<p class="text-sm opacity-70">Rent Payment due in 3 days</p>
+</div>
+</div>
+</section>
+<!-- Budget Buckets -->
+<section class="space-y-6">
+<div class="flex justify-between items-center">
+<h2 class="font-headline text-2xl font-extrabold text-secondary">Budget Buckets</h2>
+<a href="/Buckets.html" class="text-sm font-bold text-primary hover:underline transition-all">View All</a>
+</div>
+<div id="bucket-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<p class="text-on-surface-variant text-sm col-span-2">Loading buckets…</p>
+</div>
+</section>
+<!-- Recent Activity -->
+<section class="space-y-6">
+<div class="flex justify-between items-center">
+<h2 class="font-headline text-2xl font-extrabold text-secondary">Recent Activity</h2>
+<span id="unassigned-badge" class="hidden text-xs font-bold bg-error text-white px-2.5 py-1 rounded-full"></span>
+</div>
+<div id="recent-transactions" class="bg-surface rounded-3xl border border-outline-variant/15 p-2 space-y-1 shadow-sm">
+<p class="p-4 text-on-surface-variant text-sm">Loading transactions…</p>
+</div>
+</section>
+</main>
+<!-- FAB -->
+<button class="fixed bottom-24 right-6 w-16 h-16 rounded-full bg-primary text-on-primary shadow-xl flex items-center justify-center active:scale-95 transition-transform z-50">
+<span class="material-symbols-outlined text-3xl" data-icon="add" style="font-variation-settings: 'wght' 600;">add</span>
+</button>
+<!-- BottomNavBar (from COMPONENTS_7) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-2 bg-[#fcfae4]/70 dark:bg-slate-900/70 backdrop-blur-xl z-50 rounded-t-3xl border-t border-[#cec3d3]/15 shadow-[0px_-12px_32px_rgba(46,0,82,0.06)]">
+<a class="flex flex-col items-center justify-center bg-[#4b0082] dark:bg-indigo-600 text-white rounded-xl px-5 py-2 transition-all active:scale-90 duration-200 ease-in-out" href="/Dashboard.html">
+<span class="material-symbols-outlined material-symbols-fill" data-icon="dashboard">dashboard</span>
+<span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#4c4451] dark:text-slate-400 px-5 py-2 hover:text-[#2e0052] dark:hover:text-indigo-200 active:scale-90 duration-200 ease-in-out" href="/AnalysisScreen.html">
+<span class="material-symbols-outlined" data-icon="insights">insights</span>
+<span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Analysis</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#4c4451] dark:text-slate-400 px-5 py-2 hover:text-[#2e0052] dark:hover:text-indigo-200 active:scale-90 duration-200 ease-in-out" href="/ImportSync.html">
+<span class="material-symbols-outlined" data-icon="publish">publish</span>
+<span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Import</span>
+</a>
+<a class="flex flex-col items-center justify-center text-[#4c4451] dark:text-slate-400 px-5 py-2 hover:text-[#2e0052] dark:hover:text-indigo-200 active:scale-90 duration-200 ease-in-out" href="/Buckets.html">
+<span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
+<span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Buckets</span>
+</a>
+</nav>
+<script src="/js/api.js"></script>
+<script>
+(async () => {
+  const res = await apiFetch("/dashboard");
+  if (!res) return;
+  if (!res.ok) { showToast("Failed to load dashboard", "error"); return; }
+  const d = await res.json();
+
+  // Total balance
+  const bal = document.getElementById("total-balance");
+  const balFormatted = formatCents(d.totalBalance);
+  const dotIdx = balFormatted.indexOf(".");
+  bal.innerHTML = dotIdx >= 0
+    ? esc(balFormatted.slice(0, dotIdx)) + `<span class="opacity-30">${esc(balFormatted.slice(dotIdx))}</span>`
+    : esc(balFormatted);
+
+  // Summary cards
+  document.getElementById("monthly-spend").textContent = formatCentsAbs(d.monthlySpend);
+  document.getElementById("savings-rate").textContent =
+    d.savingsRate !== null ? `${d.savingsRate}%` : "N/A";
+
+  // Weekly flow bars — scale heights relative to the maximum week's spend
+  const maxSpend = Math.max(...d.weeklyFlow.map(w => w.spend), 1);
+  const barsEl = document.getElementById("weekly-flow-bars");
+  const bars = barsEl.querySelectorAll("div");
+  d.weeklyFlow.forEach((week, i) => {
+    if (!bars[i]) return;
+    const pct = Math.max(4, Math.round((week.spend / maxSpend) * 100));
+    const isLatest = i === d.weeklyFlow.length - 1;
+    bars[i].style.height = `${pct}%`;
+    bars[i].className = `flex-1 rounded-full ${isLatest ? "bg-primary" : week.spend > 0 ? "bg-primary/40" : "bg-container-high"}`;
+  });
+
+  // Top buckets
+  const bucketList = document.getElementById("bucket-list");
+  if (!d.topBuckets.length) {
+    bucketList.innerHTML = `<p class="text-on-surface-variant text-sm col-span-2">No spending buckets yet. <a href="/Buckets.html" class="text-primary font-bold underline">Create one</a>.</p>`;
+  } else {
+    bucketList.innerHTML = d.topBuckets.map(b => {
+      const overBudget = b.remaining < 0;
+      const pct = Math.min(100, b.percentUsed);
+      return `
+      <a href="/Buckets.html?id=${b.id}" class="bg-container-low/50 border border-outline-variant/20 rounded-2xl p-6 space-y-4 block hover:bg-container-low transition-colors">
+        <div class="flex justify-between items-start">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 bg-surface rounded-xl flex items-center justify-center border border-outline-variant/10" style="${b.color ? `background:${esc(b.color)}15` : ""}">
+              <span class="material-symbols-outlined ${overBudget ? "text-error" : "text-primary"}">${esc(b.icon || "inventory_2")}</span>
+            </div>
+            <h4 class="font-headline font-bold text-secondary">${esc(b.name)}</h4>
+          </div>
+          <div class="text-right">
+            <span class="text-lg font-bold font-headline ${overBudget ? "text-error" : "text-secondary"}">${formatCents(b.remaining)}</span>
+            <span class="block text-[9px] ${overBudget ? "text-error" : "text-on-surface-variant"} font-bold tracking-tight uppercase">
+              ${overBudget ? "OVER BUDGET" : `LEFT OF ${formatCentsAbs(b.allocated)}`}
+            </span>
+          </div>
+        </div>
+        <div class="h-1.5 w-full ${overBudget ? "bg-error/10" : "bg-container-high"} rounded-full overflow-hidden">
+          <div class="h-full ${overBudget ? "bg-error" : "bg-primary"} rounded-full" style="width:${pct}%"></div>
+        </div>
+      </a>`;
+    }).join("");
+  }
+
+  // Recent transactions
+  const txnEl = document.getElementById("recent-transactions");
+  if (!d.recentTransactions.length) {
+    txnEl.innerHTML = `<p class="p-4 text-on-surface-variant text-sm">No transactions yet.</p>`;
+  } else {
+    txnEl.innerHTML = d.recentTransactions.map(t => {
+      const isCredit = t.amount > 0;
+      return `
+      <div class="flex items-center justify-between p-4 bg-transparent hover:bg-container-low rounded-2xl transition-colors">
+        <div class="flex items-center gap-4">
+          <div class="w-12 h-12 rounded-xl ${isCredit ? "bg-primary/10" : "bg-container-high"} flex items-center justify-center">
+            <span class="material-symbols-outlined ${isCredit ? "text-primary" : "text-secondary"}">
+              ${isCredit ? "account_balance_wallet" : "shopping_cart"}
+            </span>
+          </div>
+          <div>
+            <p class="font-headline font-bold text-secondary">${esc(t.merchant)}</p>
+            <p class="text-xs text-on-surface-variant">${formatDate(t.date)}</p>
+          </div>
+        </div>
+        <p class="font-headline font-bold ${isCredit ? "text-primary" : "text-secondary"}">
+          ${isCredit ? "+" : ""}${formatCents(t.amount)}
+        </p>
+      </div>`;
+    }).join("");
+  }
+
+  // Unassigned badge
+  if (d.unassignedCount > 0) {
+    const badge = document.getElementById("unassigned-badge");
+    badge.textContent = `${d.unassignedCount} unassigned`;
+    badge.classList.remove("hidden");
+  }
+})();
+</script>
+</body></html>
