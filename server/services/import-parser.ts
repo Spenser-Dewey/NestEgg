@@ -24,17 +24,126 @@ export interface ParsedTransaction {
 /**
  * Extracts transactions from a PDF bank statement.
  *
- * Heuristic: scans each line for a date pattern followed by a description
- * and a dollar amount. Covers common US bank statement formats.
- * Lines that don't match the pattern are skipped.
- *
- * Pattern matched (examples):
- *   01/15/2024  Starbucks Coffee           -12.50
- *   2024-01-15  PAYROLL DIRECT DEPOSIT    +2400.00
+ * Routes to a format-specific sub-parser when the statement is recognised
+ * (currently: Discover), otherwise falls back to the generic line scanner.
  */
 export async function parsePdf(buffer: Buffer): Promise<ParsedTransaction[]> {
   const data = await pdfParse(buffer);
-  return parseTextLines(data.text.split("\n"));
+  const lines = data.text.split("\n");
+  if (/DISCOVER\s*(IT\s*)?CARD/i.test(data.text)) {
+    return parseDiscoverLines(lines, inferStatementYear(lines));
+  }
+  return parseTextLines(lines);
+}
+
+// ── Discover PDF parser ───────────────────────────────────────────────────────
+
+/**
+ * Parses Discover credit-card statement PDFs.
+ *
+ * Discover's PDF format differs from generic statements in three ways:
+ *   1. Dates are MM/DD with no year  (e.g. "01/28")
+ *   2. The date is immediately concatenated with the merchant, no space
+ *   3. The amount is separated by "$" rather than whitespace
+ *      (e.g. "01/28PAYPAL *NINTENDOAME 888-221-1161 CAMerchandise$4.24")
+ *
+ * Additionally, ~20 % of transactions span two or three lines (long merchant
+ * names / phone numbers wrap), with the amount appearing on a later line:
+ *   01/23ABC*20308-CRUNCH FITNESS
+ *   617-731-4177 MA
+ *   Travel/Entertainment$21.99
+ *
+ * The algorithm uses a simple state machine: when a line starting with MM/DD
+ * contains no inline amount, we remember the date + merchant and keep scanning
+ * until a continuation line supplies the amount.
+ */
+function parseDiscoverLines(lines: string[], year: number): ParsedTransaction[] {
+  // Matches "MM/DD" at line start, but NOT "MM/DD/YYYY" (negative lookahead on "/")
+  const DATE_RE   = /^(\d{2}\/\d{2})(?!\/)(.*)/;
+  const AMOUNT_RE = /([-+]?\$[\d,]+\.\d{2})\s*$/;
+
+  const results: ParsedTransaction[] = [];
+  let pendingDate: number | null = null;
+  let pendingMerchant = "";
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    const dateMatch = line.match(DATE_RE);
+
+    if (dateMatch) {
+      const [, mmdd, rest] = dateMatch;
+      const date = parseMonthDay(mmdd, year);
+      if (!date) continue;
+
+      const amountMatch = rest.match(AMOUNT_RE);
+      if (amountMatch) {
+        // Complete single-line transaction
+        const rawAmt = parseCents(amountMatch[1]);
+        if (rawAmt === null) continue;
+        const merchant = cleanDiscoverMerchant(rest.slice(0, rest.lastIndexOf(amountMatch[1])));
+        if (!merchant) continue;
+        results.push({ merchant, amount: -rawAmt, date });
+        pendingDate = null;
+      } else {
+        // Amount is on a later continuation line
+        pendingDate     = date;
+        pendingMerchant = rest.trim();
+      }
+    } else if (pendingDate !== null) {
+      const amountMatch = line.match(AMOUNT_RE);
+      if (amountMatch) {
+        const rawAmt = parseCents(amountMatch[1]);
+        if (rawAmt !== null && pendingMerchant) {
+          results.push({
+            merchant: cleanDiscoverMerchant(pendingMerchant),
+            amount: -rawAmt,
+            date: pendingDate,
+          });
+        }
+        pendingDate     = null;
+        pendingMerchant = "";
+      }
+      // Continuation line with no amount yet — keep waiting
+    }
+  }
+
+  return results;
+}
+
+// Discover merchant category strings that appear concatenated at end of merchant.
+const DISCOVER_CATEGORIES = [
+  "Medical Services", "Home Improvement", "Travel/Entertainment",
+  "Supermarkets", "Merchandise", "Restaurants", "Gasoline",
+  "Services", "Groceries", "Entertainment",
+];
+
+function cleanDiscoverMerchant(raw: string): string {
+  let s = raw;
+  for (const cat of DISCOVER_CATEGORIES) {
+    if (s.endsWith(cat)) {
+      s = s.slice(0, -cat.length);
+      break;
+    }
+  }
+  return s.replace(/\s{2,}/g, " ").trim();
+}
+
+/** Parses an MM/DD string into a Unix timestamp using the given year. */
+function parseMonthDay(mmdd: string, year: number): number | null {
+  const [mm, dd] = mmdd.split("/").map(Number);
+  if (!mm || !dd) return null;
+  return utcMidnight(year, mm - 1, dd);
+}
+
+/** Reads the statement year from the "OPEN TO CLOSE DATE: MM/DD/YYYY" header. */
+function inferStatementYear(lines: string[]): number {
+  for (const line of lines) {
+    const m = line.match(/(\d{1,2})\/\d{1,2}\/(\d{4})/);
+    if (m) return Number(m[2]);
+  }
+  return new Date().getFullYear();
 }
 
 // Regex: optional date, then anything, then a signed dollar amount at end of line.

@@ -4,6 +4,7 @@ import staticFiles from "@fastify/static";
 import formbody from "@fastify/formbody";
 import multipart from "@fastify/multipart";
 import cors from "@fastify/cors";
+import rateLimit from "@fastify/rate-limit";
 import path from "path";
 
 import { authRoutes } from "./routes/auth";
@@ -37,6 +38,13 @@ export async function buildApp() {
 
   await app.register(cors, {
     origin: false, // same-origin only; adjust if frontend is on a separate port
+  });
+
+  // Global rate limit — generous ceiling to catch runaway client loops.
+  // /auth/login overrides this with a much tighter window (see routes/auth.ts).
+  await app.register(rateLimit, {
+    max:        300,
+    timeWindow: "1 minute",
   });
 
   const secret = process.env.SESSION_SECRET;

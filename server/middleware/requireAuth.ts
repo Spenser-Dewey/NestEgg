@@ -15,9 +15,9 @@ export async function requireAuth(
     const accept = request.headers.accept ?? "";
     const isHtmlNav = accept.includes("text/html");
     if (isHtmlNav) {
-      reply.redirect("/login.html");
+      return reply.redirect("/login.html");
     } else {
-      reply.code(401).send({ error: "Unauthorized" });
+      return reply.code(401).send({ error: "Unauthorized" });
     }
   }
 }

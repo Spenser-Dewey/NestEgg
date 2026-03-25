@@ -221,4 +221,47 @@ export async function analysisRoutes(app: FastifyInstance) {
       },
     });
   });
+
+  /**
+   * GET /analysis/history
+   * Month-by-month inflow + outflow aggregates for the last N calendar months.
+   *
+   * Query params:
+   *   months — how many months to look back (default 6, max 24)
+   *
+   * Response: { months: [{ month: "YYYY-MM", inflow: number, outflow: number }] }
+   */
+  app.get<{
+    Querystring: { months?: string };
+  }>("/analysis/history", async (request, reply) => {
+    const uid = userId(request);
+    const lookback = Math.min(Math.max(Number(request.query.months ?? 6), 1), 24);
+
+    const now = new Date();
+    // Start of the month `lookback` months ago
+    const windowStart = Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - lookback, 1) / 1000;
+
+    const rows = await db
+      .select({
+        month:   sql<string>`strftime('%Y-%m', datetime(${transactions.date}, 'unixepoch'))`,
+        inflow:  sql<number>`COALESCE(SUM(CASE WHEN ${transactions.amount} > 0 THEN ${transactions.amount} ELSE 0 END), 0)`,
+        outflow: sql<number>`COALESCE(SUM(CASE WHEN ${transactions.amount} < 0 AND (${buckets.type} IS NULL OR ${buckets.type} != 'savings') THEN ABS(${transactions.amount}) ELSE 0 END), 0)`,
+      })
+      .from(transactions)
+      .leftJoin(buckets, eq(transactions.bucketId, buckets.id))
+      .where(and(
+        eq(transactions.userId, uid),
+        gte(transactions.date, windowStart),
+      ))
+      .groupBy(sql`strftime('%Y-%m', datetime(${transactions.date}, 'unixepoch'))`)
+      .orderBy(sql`strftime('%Y-%m', datetime(${transactions.date}, 'unixepoch'))`);
+
+    return reply.send({
+      months: rows.map(r => ({
+        month:   r.month,
+        inflow:  Number(r.inflow),
+        outflow: Number(r.outflow),
+      })),
+    });
+  });
 }

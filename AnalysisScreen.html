@@ -2,6 +2,7 @@
 
 <html class="light" lang="en"><head>
 <meta charset="utf-8"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
@@ -13,16 +14,16 @@
         theme: {
           extend: {
             colors: {
-              "primary": "#4B0082", // Deep Purple from Design System
-              "secondary": "#2e0052", // Darker Purple
-              "background": "#fcfae4", // Soft Yellow from Design System
+              "primary": "#4B0082",
+              "secondary": "#2e0052",
+              "background": "#fcfae4",
               "surface": "#ffffff",
-              "surface-container": "#f6f5df", // Slightly darker yellow for containers
+              "surface-container": "#f6f5df",
               "surface-container-low": "#fdfdf3",
               "on-background": "#2e0052",
               "on-surface": "#2e0052",
               "on-surface-variant": "#4c4451",
-              "accent-vibrant": "#e0ff4f", // A vibrant accent to contrast
+              "accent-vibrant": "#e0ff4f",
               "outline-variant": "#cec3d3",
             },
             fontFamily: {
@@ -51,10 +52,13 @@
         body {
           min-height: max(884px, 100dvh);
         }
+        .history-row { cursor: pointer; transition: background 0.15s; }
+        .history-row:hover { background: rgba(75,0,130,0.04); border-radius: 1rem; }
     </style>
 </head>
 <body class="bg-background text-on-background font-body antialiased">
-<!-- TopAppBar (Based on COMPONENTS_7) -->
+
+<!-- TopAppBar -->
 <header class="fixed top-0 left-0 w-full z-50 bg-[#fcfae4] dark:bg-slate-950 flex items-center justify-between px-6 py-4">
 <div class="flex items-center gap-3">
 <div class="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center overflow-hidden">
@@ -68,137 +72,177 @@
 </button>
 </div>
 </header>
-<main class="pt-24 pb-32 px-6 max-w-5xl mx-auto space-y-10">
-<!-- Page Introduction -->
-<section class="space-y-2">
-<h1 class="text-4xl font-headline font-extrabold text-primary tracking-tight">Spending Analysis</h1>
-<p id="analysis-subtitle" class="text-on-surface-variant font-body text-lg">Loading…</p>
-</section>
-<!-- Money Flow Visualization -->
-<section class="bg-white rounded-3xl p-8 lg:p-12 relative overflow-hidden border border-outline-variant/20 shadow-sm">
-<div class="flex flex-col md:flex-row items-center justify-between mb-12">
-<div class="space-y-1 text-center md:text-left">
-<span class="text-xs font-label font-bold uppercase tracking-widest text-primary/60">Monthly Inflow</span>
-<p id="monthly-inflow" class="text-5xl font-headline font-bold text-primary">—</p>
-</div>
-<div class="hidden md:flex flex-col items-end space-y-1">
-<span class="text-xs font-label font-bold uppercase tracking-widest text-primary/60">Efficiency Score</span>
-<p id="efficiency-score" class="text-3xl font-headline font-bold text-primary">—</p>
-</div>
-</div>
-<!-- Visualization Canvas -->
-<div id="money-flow-container" class="relative w-full flex items-center justify-center min-h-64">
-  <p id="money-flow-loading" class="text-on-surface-variant text-sm">Loading…</p>
-</div>
-<div class="mt-8 pt-8 border-t border-outline-variant/10 flex justify-center">
-<div class="bg-surface-container-low px-6 py-3 rounded-full flex items-center gap-6">
-<div class="flex items-center gap-2">
-<div class="w-3 h-3 rounded-full bg-primary"></div>
-<span class="text-xs font-label font-bold text-primary">Spending</span>
-</div>
-<div class="flex items-center gap-2">
-<div class="w-3 h-3 rounded-full bg-primary/60"></div>
-<span class="text-xs font-label font-bold text-primary">Net Savings</span>
-</div>
-<div class="flex items-center gap-2">
-<div class="w-3 h-3 rounded-full bg-primary/30"></div>
-<span class="text-xs font-label font-bold text-primary">Uncategorized</span>
-</div>
-</div>
-</div>
-</section>
-<!-- Detailed Breakdown Bento Grid -->
-<section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-<!-- Major Expense Card -->
-<div class="md:col-span-2 bg-white rounded-3xl p-8 space-y-6 border border-outline-variant/20">
-<div class="flex justify-between items-center">
-<h3 class="text-xl font-headline font-bold text-primary">Category Breakdown</h3>
-<a href="/Buckets.html" class="text-primary font-label text-sm font-bold hover:underline decoration-accent-vibrant decoration-2 underline-offset-4">View Buckets</a>
-</div>
-<div id="category-breakdown" class="space-y-4">
-<p class="text-on-surface-variant text-sm">Loading…</p>
-</div>
-</div>
-<!-- Health Pulse Sidebar -->
-<div class="bg-primary rounded-3xl p-8 flex flex-col justify-between text-white shadow-xl">
-<div class="space-y-6">
-<div class="w-12 h-12 rounded-full bg-accent-vibrant flex items-center justify-center text-primary">
-<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
-</div>
-<div class="space-y-2">
-<h3 class="text-xl font-headline font-bold">Financial Health</h3>
-<p class="text-sm text-white/80 leading-relaxed font-medium">Your discretionary spending is 15% lower than the regional average. Excellent progress on your 'Emergency Fund' bucket.</p>
-</div>
-</div>
-<div class="space-y-4 pt-8">
-<div class="space-y-2">
-<div class="flex justify-between text-xs font-label font-bold text-white/90">
-<span>Monthly Budget Used</span>
-<span id="budget-used-pct">—</span>
-</div>
-<div class="h-2 w-full bg-white/20 rounded-full overflow-hidden">
-<div id="budget-used-bar" class="h-full bg-accent-vibrant rounded-full" style="width:0%"></div>
-</div>
-</div>
-<button class="w-full py-4 bg-white text-primary rounded-2xl font-headline font-bold shadow-sm hover:bg-accent-vibrant transition-colors active:scale-95">
+
+<main class="pt-24 pb-32 px-6 max-w-5xl mx-auto space-y-8">
+
+  <!-- Title + Tab switcher -->
+  <section class="space-y-4">
+    <h1 class="text-4xl font-headline font-extrabold text-primary tracking-tight">Spending Analysis</h1>
+    <div class="flex gap-2">
+      <button id="tab-overview-btn"
+        class="px-6 py-2 rounded-full font-bold text-sm bg-primary text-white transition-all">
+        Overview
+      </button>
+      <button id="tab-history-btn"
+        class="px-6 py-2 rounded-full font-bold text-sm text-on-surface-variant hover:bg-surface-container transition-all">
+        History
+      </button>
+    </div>
+  </section>
+
+  <!-- ── OVERVIEW TAB ───────────────────────────────────────────────────── -->
+  <div id="tab-overview" class="space-y-10">
+
+    <!-- Month navigator -->
+    <div class="flex items-center gap-3">
+      <button id="prev-month-btn"
+        class="w-9 h-9 rounded-full hover:bg-surface-container flex items-center justify-center transition-colors flex-shrink-0">
+        <span class="material-symbols-outlined text-secondary">chevron_left</span>
+      </button>
+      <span id="nav-month-label"
+        class="font-headline font-bold text-secondary min-w-40 text-center text-lg">Loading…</span>
+      <button id="next-month-btn"
+        class="w-9 h-9 rounded-full hover:bg-surface-container flex items-center justify-center transition-colors flex-shrink-0 disabled:opacity-30 disabled:cursor-not-allowed">
+        <span class="material-symbols-outlined text-secondary">chevron_right</span>
+      </button>
+    </div>
+
+    <!-- Money Flow Visualization -->
+    <section class="bg-white rounded-3xl p-8 lg:p-12 relative overflow-hidden border border-outline-variant/20 shadow-sm">
+    <div class="flex flex-col md:flex-row items-center justify-between mb-12">
+    <div class="space-y-1 text-center md:text-left">
+    <span class="text-xs font-label font-bold uppercase tracking-widest text-primary/60">Monthly Inflow</span>
+    <p id="monthly-inflow" class="text-5xl font-headline font-bold text-primary">—</p>
+    </div>
+    <div class="hidden md:flex flex-col items-end space-y-1">
+    <span class="text-xs font-label font-bold uppercase tracking-widest text-primary/60">Efficiency Score</span>
+    <p id="efficiency-score" class="text-3xl font-headline font-bold text-primary">—</p>
+    </div>
+    </div>
+    <div id="money-flow-container" class="relative w-full flex items-center justify-center min-h-64">
+      <p id="money-flow-loading" class="text-on-surface-variant text-sm">Loading…</p>
+    </div>
+    <div class="mt-8 pt-8 border-t border-outline-variant/10 flex justify-center">
+    <div class="bg-surface-container-low px-6 py-3 rounded-full flex items-center gap-6">
+    <div class="flex items-center gap-2">
+    <div class="w-3 h-3 rounded-full bg-primary"></div>
+    <span class="text-xs font-label font-bold text-primary">Spending</span>
+    </div>
+    <div class="flex items-center gap-2">
+    <div class="w-3 h-3 rounded-full bg-primary/60"></div>
+    <span class="text-xs font-label font-bold text-primary">Net Savings</span>
+    </div>
+    <div class="flex items-center gap-2">
+    <div class="w-3 h-3 rounded-full bg-primary/30"></div>
+    <span class="text-xs font-label font-bold text-primary">Uncategorized</span>
+    </div>
+    </div>
+    </div>
+    </section>
+
+    <!-- Detailed Breakdown Bento Grid -->
+    <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+    <div class="md:col-span-2 bg-white rounded-3xl p-8 space-y-6 border border-outline-variant/20">
+    <div class="flex justify-between items-center">
+    <h3 class="text-xl font-headline font-bold text-primary">Category Breakdown</h3>
+    <a href="/Buckets.html" class="text-primary font-label text-sm font-bold hover:underline decoration-accent-vibrant decoration-2 underline-offset-4">View Buckets</a>
+    </div>
+    <div id="category-breakdown" class="space-y-4">
+    <p class="text-on-surface-variant text-sm">Loading…</p>
+    </div>
+    </div>
+    <div class="bg-primary rounded-3xl p-8 flex flex-col justify-between text-white shadow-xl">
+    <div class="space-y-6">
+    <div class="w-12 h-12 rounded-full bg-accent-vibrant flex items-center justify-center text-primary">
+    <span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+    </div>
+    <div class="space-y-2">
+    <h3 class="text-xl font-headline font-bold">Financial Health</h3>
+    <p class="text-sm text-white/80 leading-relaxed font-medium">Your discretionary spending is 15% lower than the regional average. Excellent progress on your 'Emergency Fund' bucket.</p>
+    </div>
+    </div>
+    <div class="space-y-4 pt-8">
+    <div class="space-y-2">
+    <div class="flex justify-between text-xs font-label font-bold text-white/90">
+    <span>Monthly Budget Used</span>
+    <span id="budget-used-pct">—</span>
+    </div>
+    <div class="h-2 w-full bg-white/20 rounded-full overflow-hidden">
+    <div id="budget-used-bar" class="h-full bg-accent-vibrant rounded-full" style="width:0%"></div>
+    </div>
+    </div>
+    <button class="w-full py-4 bg-white text-primary rounded-2xl font-headline font-bold shadow-sm hover:bg-accent-vibrant transition-colors active:scale-95">
                     Get Optimization Tips
                 </button>
-</div>
-</div>
-</section>
-<!-- Quick Buckets Insight -->
-<section class="bg-white rounded-3xl p-8 shadow-sm border border-outline-variant/20">
-<h3 class="text-xl font-headline font-bold text-primary mb-6">Active Savings Buckets</h3>
-<div id="savings-buckets" class="flex flex-nowrap overflow-x-auto gap-4 pb-4 no-scrollbar">
-<p class="text-on-surface-variant text-sm">Loading…</p>
-</div>
-</section>
-<!-- Progress to FIRE Section -->
-<section class="bg-white rounded-3xl p-8 border border-outline-variant/20 shadow-sm space-y-8">
-<div class="flex items-center justify-between">
-<div class="space-y-1">
-<h3 class="text-2xl font-headline font-extrabold text-primary tracking-tight">Progress to FIRE</h3>
-<p class="text-on-surface-variant font-body text-sm font-medium">Financial Independence, Retire Early</p>
-</div>
-<div class="text-right">
-<span class="text-xs font-label font-bold uppercase tracking-widest text-primary/60">Target</span>
-<p id="fire-target" class="text-xl font-headline font-bold text-primary">—</p>
-</div>
-</div>
-<div class="space-y-4">
-<div class="flex justify-between items-end">
-<div class="space-y-1">
-<span class="text-sm font-label font-bold text-primary/70">Current Portfolio</span>
-<p id="fire-portfolio" class="text-3xl font-headline font-bold text-primary">—</p>
-</div>
-<div class="text-right">
-<span id="fire-pct" class="text-4xl font-headline font-extrabold text-primary">—</span>
-</div>
-</div>
-<div class="relative h-6 w-full bg-surface-container rounded-full overflow-hidden border border-outline-variant/10">
-<div id="fire-bar" class="absolute top-0 left-0 h-full bg-accent-vibrant rounded-full shadow-[0_0_15px_rgba(224,255,79,0.4)]" style="width:0%"></div>
-</div>
-</div>
-<div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
-<div class="p-6 bg-background rounded-2xl border border-outline-variant/10 flex items-center gap-5">
-<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-<span class="material-symbols-outlined" data-icon="schedule">schedule</span>
-</div>
-<div>
-<p class="text-xs font-label font-bold text-primary/60 uppercase tracking-wider">Time to FIRE</p>
-<p id="time-to-fire" class="text-xl font-headline font-bold text-primary">—</p>
-</div>
-</div>
-<div class="p-6 bg-accent-vibrant/10 rounded-2xl border border-accent-vibrant/20 flex items-center gap-5">
-<div class="w-12 h-12 rounded-full bg-accent-vibrant flex items-center justify-center text-primary">
-<span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
-</div>
-<p class="text-sm font-body text-primary font-bold leading-tight">You're halfway there! At your current savings rate, you're set to retire 2 years earlier than your initial goal.</p>
-</div>
-</div>
-</section>
+    </div>
+    </div>
+    </section>
+
+    <!-- Active Savings Buckets -->
+    <section class="bg-white rounded-3xl p-8 shadow-sm border border-outline-variant/20">
+    <h3 class="text-xl font-headline font-bold text-primary mb-6">Active Savings Buckets</h3>
+    <div id="savings-buckets" class="flex flex-nowrap overflow-x-auto gap-4 pb-4 no-scrollbar">
+    <p class="text-on-surface-variant text-sm">Loading…</p>
+    </div>
+    </section>
+
+    <!-- Progress to FIRE -->
+    <section class="bg-white rounded-3xl p-8 border border-outline-variant/20 shadow-sm space-y-8">
+    <div class="flex items-center justify-between">
+    <div class="space-y-1">
+    <h3 class="text-2xl font-headline font-extrabold text-primary tracking-tight">Progress to FIRE</h3>
+    <p class="text-on-surface-variant font-body text-sm font-medium">Financial Independence, Retire Early</p>
+    </div>
+    <div class="text-right">
+    <span class="text-xs font-label font-bold uppercase tracking-widest text-primary/60">Target</span>
+    <p id="fire-target" class="text-xl font-headline font-bold text-primary">—</p>
+    </div>
+    </div>
+    <div class="space-y-4">
+    <div class="flex justify-between items-end">
+    <div class="space-y-1">
+    <span class="text-sm font-label font-bold text-primary/70">Current Portfolio</span>
+    <p id="fire-portfolio" class="text-3xl font-headline font-bold text-primary">—</p>
+    </div>
+    <div class="text-right">
+    <span id="fire-pct" class="text-4xl font-headline font-extrabold text-primary">—</span>
+    </div>
+    </div>
+    <div class="relative h-6 w-full bg-surface-container rounded-full overflow-hidden border border-outline-variant/10">
+    <div id="fire-bar" class="absolute top-0 left-0 h-full bg-accent-vibrant rounded-full shadow-[0_0_15px_rgba(224,255,79,0.4)]" style="width:0%"></div>
+    </div>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4">
+    <div class="p-6 bg-background rounded-2xl border border-outline-variant/10 flex items-center gap-5">
+    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+    <span class="material-symbols-outlined" data-icon="schedule">schedule</span>
+    </div>
+    <div>
+    <p class="text-xs font-label font-bold text-primary/60 uppercase tracking-wider">Time to FIRE</p>
+    <p id="time-to-fire" class="text-xl font-headline font-bold text-primary">—</p>
+    </div>
+    </div>
+    <div class="p-6 bg-accent-vibrant/10 rounded-2xl border border-accent-vibrant/20 flex items-center gap-5">
+    <div class="w-12 h-12 rounded-full bg-accent-vibrant flex items-center justify-center text-primary">
+    <span class="material-symbols-outlined" data-icon="auto_awesome">auto_awesome</span>
+    </div>
+    <p class="text-sm font-body text-primary font-bold leading-tight">You're halfway there! At your current savings rate, you're set to retire 2 years earlier than your initial goal.</p>
+    </div>
+    </div>
+    </section>
+
+  </div><!-- end #tab-overview -->
+
+  <!-- ── HISTORY TAB ────────────────────────────────────────────────────── -->
+  <div id="tab-history" class="hidden space-y-6">
+    <div id="history-content">
+      <p class="text-on-surface-variant text-sm">Loading…</p>
+    </div>
+  </div>
+
 </main>
-<!-- BottomNavBar (Based on COMPONENTS_7) -->
+
+<!-- BottomNavBar -->
 <nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-2 bg-[#fcfae4]/70 dark:bg-slate-900/70 backdrop-blur-xl z-50 rounded-t-3xl border-t border-[#cec3d3]/15 shadow-[0px_-12px_32px_rgba(46,0,82,0.06)]">
 <a class="flex flex-col items-center justify-center text-[#4c4451] px-5 py-2 hover:text-[#2e0052]" href="/Dashboard.html">
 <span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
@@ -217,15 +261,50 @@
 <span class="font-['Manrope'] text-[11px] font-semibold uppercase tracking-wider">Buckets</span>
 </a>
 </nav>
+
 <script src="/js/api.js"></script>
 <script>
 mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "loose" });
 
-/** Build a sankey-beta diagram string from analysis data. Returns null if no flows. */
-function buildSankeyDef(inflow, outflow, categoryBreakdown) {
-  // Sankey node names must not contain commas or quotes; collapse to safe strings.
-  const safe = (s) => String(s).replace(/[,"\n]/g, " ").trim() || "Other";
+// ── State ─────────────────────────────────────────────────────────────────
+let currentYear, currentMonth;
+let historyLoaded = false;
+let sankeySeq = 0; // unique IDs for mermaid renders across month changes
 
+// ── Month helpers ─────────────────────────────────────────────────────────
+function parseInitialMonth() {
+  const p = new URLSearchParams(location.search).get("month") ?? "";
+  if (p && /^\d{4}-\d{2}$/.test(p)) {
+    const [y, m] = p.split("-").map(Number);
+    currentYear = y; currentMonth = m - 1;
+  } else {
+    const now = new Date();
+    currentYear = now.getUTCFullYear();
+    currentMonth = now.getUTCMonth();
+  }
+}
+
+function fmtMonthLabel(year, month) {
+  return new Date(Date.UTC(year, month, 1))
+    .toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
+}
+
+function fmtMonthShort(isoStr) {
+  const [y, m] = isoStr.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, 1))
+    .toLocaleDateString("en-US", { month: "short", year: "2-digit", timeZone: "UTC" });
+}
+
+function updateMonthNav() {
+  document.getElementById("nav-month-label").textContent = fmtMonthLabel(currentYear, currentMonth);
+  const now = new Date();
+  const atNow = currentYear === now.getUTCFullYear() && currentMonth === now.getUTCMonth();
+  document.getElementById("next-month-btn").disabled = atNow;
+}
+
+// ── Sankey builder ────────────────────────────────────────────────────────
+function buildSankeyDef(inflow, outflow, categoryBreakdown) {
+  const safe = (s) => String(s).replace(/[,"\n]/g, " ").trim() || "Other";
   const rows = [];
   const source = "Income";
   let categorizedCents = 0;
@@ -236,13 +315,11 @@ function buildSankeyDef(inflow, outflow, categoryBreakdown) {
     categorizedCents += cat.spent;
   }
 
-  // Uncategorized outflow (spending not tied to any bucket)
   const uncategorized = outflow - categorizedCents;
-  if (uncategorized > 100) { // ignore sub-$1 rounding noise
+  if (uncategorized > 100) {
     rows.push(`${source},Uncategorized,${(uncategorized / 100).toFixed(2)}`);
   }
 
-  // Net savings (inflow minus all outflow; may be absent if user spent more than earned)
   const netSavings = inflow - outflow;
   if (netSavings > 100) {
     rows.push(`${source},Net Savings,${(netSavings / 100).toFixed(2)}`);
@@ -252,42 +329,43 @@ function buildSankeyDef(inflow, outflow, categoryBreakdown) {
   return "sankey-beta\n\n" + rows.join("\n");
 }
 
-(async () => {
-  // Allow ?month=YYYY-MM to browse history
-  const monthParam = new URLSearchParams(location.search).get("month") ?? "";
-  const url = "/analysis" + (monthParam ? `?month=${encodeURIComponent(monthParam)}` : "");
-  const res = await apiFetch(url);
+// ── Load overview for currentYear/currentMonth ────────────────────────────
+async function loadOverview() {
+  const month = `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+  updateMonthNav();
+
+  // Reset loading state for the Sankey
+  const flowContainer  = document.getElementById("money-flow-container");
+  const loadingMsg     = document.createElement("p");
+  loadingMsg.className = "text-on-surface-variant text-sm";
+  loadingMsg.textContent = "Loading…";
+  flowContainer.innerHTML = "";
+  flowContainer.appendChild(loadingMsg);
+
+  const res = await apiFetch(`/analysis?month=${month}`);
   if (!res) return;
   if (!res.ok) { showToast("Failed to load analysis", "error"); return; }
   const d = await res.json();
-
-  // Subtitle
-  const [y, m] = d.month.split("-").map(Number);
-  const label = new Date(Date.UTC(y, m - 1, 1))
-    .toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "UTC" });
-  document.getElementById("analysis-subtitle").textContent = `Financial flow for ${label}`;
 
   // Inflow / efficiency
   document.getElementById("monthly-inflow").textContent = formatCents(d.inflow);
   document.getElementById("efficiency-score").textContent =
     d.efficiencyScore !== null ? `${d.efficiencyScore}%` : "N/A";
 
-  // Budget used (outflow / income proxy — use efficiencyScore complement)
+  // Budget used
   const budgetPct = d.efficiencyScore !== null ? Math.max(0, 100 - d.efficiencyScore) : 0;
   document.getElementById("budget-used-pct").textContent = `${Math.round(budgetPct)}%`;
   document.getElementById("budget-used-bar").style.width = `${Math.min(100, budgetPct)}%`;
 
-  // Money flow Sankey diagram
-  const flowContainer = document.getElementById("money-flow-container");
-  const loadingMsg    = document.getElementById("money-flow-loading");
+  // Sankey diagram
   const sankeyDef = buildSankeyDef(d.inflow, d.outflow, d.categoryBreakdown);
   if (!sankeyDef) {
     loadingMsg.textContent = "No transactions this month to visualize.";
   } else {
     try {
-      const { svg } = await mermaid.render("money-flow-svg", sankeyDef);
+      const renderId = `money-flow-svg-${++sankeySeq}`;
+      const { svg } = await mermaid.render(renderId, sankeyDef);
       flowContainer.innerHTML = svg;
-      // Make the SVG responsive
       const svgEl = flowContainer.querySelector("svg");
       if (svgEl) { svgEl.removeAttribute("height"); svgEl.style.width = "100%"; }
     } catch (e) {
@@ -363,6 +441,151 @@ function buildSankeyDef(inflow, outflow, categoryBreakdown) {
     if (mos) parts.push(`${mos} month${mos !== 1 ? "s" : ""}`);
     document.getElementById("time-to-fire").textContent = parts.join(", ");
   }
-})();
+}
+
+// ── Load & render history tab ─────────────────────────────────────────────
+async function loadHistory() {
+  if (historyLoaded) return;
+  const el = document.getElementById("history-content");
+  el.innerHTML = '<p class="text-on-surface-variant text-sm animate-pulse">Loading…</p>';
+
+  const res = await apiFetch("/analysis/history?months=6");
+  if (!res || !res.ok) { showToast("Failed to load history", "error"); return; }
+  const data = await res.json();
+  historyLoaded = true;
+  renderHistory(data.months);
+}
+
+function renderHistory(months) {
+  const el = document.getElementById("history-content");
+
+  if (!months.length) {
+    el.innerHTML = `
+      <div class="bg-white rounded-3xl p-12 border border-outline-variant/20 text-center">
+        <span class="material-symbols-outlined text-5xl text-primary/30 mb-4 block">bar_chart</span>
+        <p class="text-on-surface-variant font-medium">No transaction history yet.</p>
+        <p class="text-sm text-on-surface-variant/70 mt-1">Import or add transactions to see trends here.</p>
+      </div>`;
+    return;
+  }
+
+  const maxVal = Math.max(...months.map(m => Math.max(m.inflow, m.outflow)), 1);
+
+  // Navigate to a month in the Overview tab
+  function goToMonth(isoStr) {
+    const [y, m] = isoStr.split("-").map(Number);
+    currentYear = y; currentMonth = m - 1;
+    switchTab("overview");
+    loadOverview();
+  }
+
+  el.innerHTML = `
+    <!-- Spending Trend -->
+    <div class="bg-white rounded-3xl p-8 border border-outline-variant/20 shadow-sm">
+      <h3 class="text-xl font-headline font-bold text-primary mb-2">Monthly Spending Trend</h3>
+      <p class="text-xs text-on-surface-variant mb-6 font-medium">Tap a month to view its breakdown</p>
+      <div class="space-y-3" id="trend-rows"></div>
+    </div>
+
+    <!-- Income vs Spend -->
+    <div class="bg-white rounded-3xl p-8 border border-outline-variant/20 shadow-sm">
+      <h3 class="text-xl font-headline font-bold text-primary mb-2">Income vs. Spending</h3>
+      <p class="text-xs text-on-surface-variant mb-6 font-medium">Tap a month to view its breakdown</p>
+      <div class="space-y-5" id="comparison-rows"></div>
+    </div>`;
+
+  // Spending Trend rows
+  const trendContainer = document.getElementById("trend-rows");
+  months.forEach(m => {
+    const pct  = Math.round(m.outflow / maxVal * 100);
+    const row  = document.createElement("div");
+    row.className = "history-row flex items-center gap-4 px-2 py-1.5 -mx-2";
+    row.innerHTML = `
+      <span class="text-xs font-bold text-on-surface-variant w-14 flex-shrink-0 text-right">${fmtMonthShort(m.month)}</span>
+      <div class="flex-1 h-7 bg-surface-container rounded-lg overflow-hidden">
+        <div class="h-full bg-primary/75 rounded-lg transition-all duration-500" style="width:${pct}%"></div>
+      </div>
+      <span class="text-sm font-bold text-primary w-20 text-right flex-shrink-0">${formatCentsAbs(m.outflow)}</span>`;
+    row.addEventListener("click", () => goToMonth(m.month));
+    trendContainer.appendChild(row);
+  });
+
+  // Income vs Spend rows
+  const compContainer = document.getElementById("comparison-rows");
+  months.forEach(m => {
+    const inPct  = Math.round(m.inflow  / maxVal * 100);
+    const outPct = Math.round(m.outflow / maxVal * 100);
+    const net    = m.inflow - m.outflow;
+    const netPos = net >= 0;
+
+    const row = document.createElement("div");
+    row.className = "history-row px-2 py-2 -mx-2";
+    row.innerHTML = `
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-sm font-bold text-secondary">${fmtMonthShort(m.month)}</span>
+        <span class="text-xs font-bold ${netPos ? "text-green-600" : "text-red-500"}">
+          ${netPos ? "+" : ""}${formatCents(net)}
+        </span>
+      </div>
+      <div class="space-y-1.5">
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-on-surface-variant w-12 text-right flex-shrink-0">Income</span>
+          <div class="flex-1 h-5 bg-surface-container rounded-md overflow-hidden">
+            <div class="h-full bg-green-500/65 rounded-md transition-all duration-500" style="width:${inPct}%"></div>
+          </div>
+          <span class="text-xs font-bold text-green-700 w-16 text-right flex-shrink-0">${formatCentsAbs(m.inflow)}</span>
+        </div>
+        <div class="flex items-center gap-3">
+          <span class="text-xs text-on-surface-variant w-12 text-right flex-shrink-0">Spend</span>
+          <div class="flex-1 h-5 bg-surface-container rounded-md overflow-hidden">
+            <div class="h-full bg-primary/65 rounded-md transition-all duration-500" style="width:${outPct}%"></div>
+          </div>
+          <span class="text-xs font-bold text-primary w-16 text-right flex-shrink-0">${formatCentsAbs(m.outflow)}</span>
+        </div>
+      </div>`;
+    row.addEventListener("click", () => goToMonth(m.month));
+    compContainer.appendChild(row);
+  });
+}
+
+// ── Tab switching ─────────────────────────────────────────────────────────
+const TAB_ACTIVE   = "px-6 py-2 rounded-full font-bold text-sm bg-primary text-white transition-all";
+const TAB_INACTIVE = "px-6 py-2 rounded-full font-bold text-sm text-on-surface-variant hover:bg-surface-container transition-all";
+
+function switchTab(tab) {
+  const isOverview = tab === "overview";
+  document.getElementById("tab-overview").classList.toggle("hidden", !isOverview);
+  document.getElementById("tab-history").classList.toggle("hidden",  isOverview);
+  document.getElementById("tab-overview-btn").className = isOverview  ? TAB_ACTIVE : TAB_INACTIVE;
+  document.getElementById("tab-history-btn").className  = !isOverview ? TAB_ACTIVE : TAB_INACTIVE;
+  if (!isOverview) loadHistory();
+}
+
+document.getElementById("tab-overview-btn").addEventListener("click", () => switchTab("overview"));
+document.getElementById("tab-history-btn").addEventListener("click",  () => switchTab("history"));
+
+// ── Month navigation ──────────────────────────────────────────────────────
+document.getElementById("prev-month-btn").addEventListener("click", () => {
+  currentMonth--;
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  loadOverview();
+});
+
+document.getElementById("next-month-btn").addEventListener("click", () => {
+  const now = new Date();
+  if (currentYear === now.getUTCFullYear() && currentMonth === now.getUTCMonth()) return;
+  currentMonth++;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  loadOverview();
+});
+
+// ── Bootstrap ─────────────────────────────────────────────────────────────
+parseInitialMonth();
+loadOverview();
+
+// If URL has ?tab=history, open history tab immediately
+if (new URLSearchParams(location.search).get("tab") === "history") {
+  switchTab("history");
+}
 </script>
 </body></html>

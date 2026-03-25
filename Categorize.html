@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Categorize - Nest Egg</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        colors: {
+          "primary": "#4b0082",
+          "on-primary": "#ffffff",
+          "secondary": "#2e0052",
+          "background": "#fcfae4",
+          "surface": "#ffffff",
+          "on-surface": "#2e0052",
+          "on-surface-variant": "#4c4451",
+          "outline-variant": "#cec3d3",
+          "container-low": "#f6f5df",
+          "container-high": "#e5e3ce",
+          "error": "#ff3b30",
+        },
+        fontFamily: {
+          "headline": ["Manrope", "sans-serif"],
+          "body":     ["Manrope", "sans-serif"],
+          "label":    ["Manrope", "sans-serif"],
+        },
+        borderRadius: {
+          "DEFAULT": "0.5rem", "lg": "1rem", "xl": "1.5rem",
+          "2xl": "2rem", "3xl": "2.5rem", "full": "9999px",
+        },
+      },
+    },
+  };
+</script>
+<style>
+  body { font-family: 'Manrope', sans-serif; }
+  .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  .modal-bg { background: rgba(46,0,82,0.4); backdrop-filter: blur(4px); }
+
+  /* Transaction card states */
+  .txn-card.dragging     { opacity: 0.4; transform: scale(0.97); transition: opacity 0.1s, transform 0.1s; }
+  .txn-card.staged       { opacity: 0.55; border-color: rgba(75,0,130,0.2) !important; }
+  .txn-card.selected     { outline: 2px solid #4b0082; background: rgba(75,0,130,0.06); }
+
+  /* Bucket drop target states */
+  .bucket-drop.drag-over { outline: 2px solid #4b0082; background: rgba(75,0,130,0.08); transform: scale(1.01); }
+
+  /* Hint text shown on mobile */
+  .touch-hint { display: none; }
+  @media (hover: none) and (pointer: coarse) { .touch-hint { display: block; } .drag-hint { display: none; } }
+</style>
+</head>
+<body class="bg-background text-on-surface min-h-screen">
+
+<!-- Top bar -->
+<header class="fixed top-0 w-full z-50 bg-[#fcfae4] flex justify-between items-center px-6 py-4">
+  <div class="flex items-center gap-3">
+    <a href="/ImportSync.html" class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-container-low transition-colors">
+      <span class="material-symbols-outlined text-secondary">arrow_back</span>
+    </a>
+    <h1 class="text-xl font-bold tracking-tight text-secondary font-headline">Categorize</h1>
+  </div>
+  <span id="header-count" class="text-sm font-semibold text-on-surface-variant"></span>
+</header>
+
+<main class="pt-24 pb-36 px-4 max-w-5xl mx-auto">
+
+  <!-- Progress section -->
+  <div id="progress-section" class="mb-6">
+    <div class="flex justify-between items-center mb-2">
+      <span id="progress-label" class="text-sm font-bold text-on-surface-variant">Loading…</span>
+      <span id="progress-pct" class="text-xs text-on-surface-variant"></span>
+    </div>
+    <div class="h-1.5 w-full bg-container-high rounded-full overflow-hidden">
+      <div id="progress-bar" class="h-full bg-primary rounded-full transition-all duration-500" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- Instruction hints -->
+  <p class="drag-hint text-xs text-on-surface-variant mb-4">
+    <span class="material-symbols-outlined text-xs align-middle" style="font-size:14px">drag_indicator</span>
+    Drag transactions onto a bucket to categorize them, then save.
+  </p>
+  <p class="touch-hint text-xs text-on-surface-variant mb-4">
+    <span class="material-symbols-outlined text-xs align-middle" style="font-size:14px">touch_app</span>
+    Tap a transaction to select it, then tap a bucket to assign it.
+  </p>
+
+  <!-- Two-panel layout: transactions left, buckets right -->
+  <div id="panels" class="flex flex-col md:flex-row gap-4">
+
+    <!-- LEFT: Unassigned transactions -->
+    <div class="md:w-1/2">
+      <h2 class="text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-3">To Categorize</h2>
+      <div id="txn-list" class="space-y-2">
+        <p class="text-on-surface-variant text-sm">Loading transactions…</p>
+      </div>
+    </div>
+
+    <!-- RIGHT: Bucket drop targets -->
+    <div class="md:w-1/2">
+      <h2 class="text-xs font-bold uppercase tracking-widest text-on-surface-variant mb-3">Buckets</h2>
+      <div id="bucket-list" class="space-y-2">
+        <p class="text-on-surface-variant text-sm">Loading buckets…</p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Empty state (shown when all transactions are categorized or none pending) -->
+  <div id="empty-state" class="hidden flex flex-col items-center justify-center py-24 text-center">
+    <span class="material-symbols-outlined text-6xl text-primary mb-4" style="font-variation-settings:'FILL' 1,'wght' 400,'GRAD' 0,'opsz' 48">check_circle</span>
+    <h3 class="font-headline font-bold text-xl text-secondary">All caught up!</h3>
+    <p class="text-on-surface-variant mt-2 mb-6">All transactions have been categorized.</p>
+    <a href="/ImportSync.html" class="bg-primary text-white px-8 py-3 rounded-full font-bold hover:opacity-90 transition-opacity">
+      Back to Import
+    </a>
+  </div>
+
+</main>
+
+<!-- FAB: Save assignments -->
+<button id="save-btn" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-primary text-on-primary shadow-2xl
+  flex items-center gap-2 px-7 py-4 rounded-full font-bold text-sm active:scale-95 transition-all z-40">
+  <span class="material-symbols-outlined text-lg">save</span>
+  <span id="save-label">Save 0 assignments</span>
+</button>
+
+<!-- Bottom nav (Import active) -->
+<nav class="fixed bottom-0 left-0 w-full flex justify-around items-center px-4 pb-6 pt-2 bg-[#fcfae4]/70 backdrop-blur-xl z-50 rounded-t-3xl border-t border-[#cec3d3]/15 shadow-[0px_-12px_32px_rgba(46,0,82,0.06)]">
+  <a class="flex flex-col items-center px-5 py-2 text-on-surface-variant hover:text-secondary" href="/Dashboard.html">
+    <span class="material-symbols-outlined mb-1">dashboard</span>
+    <span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Dashboard</span>
+  </a>
+  <a class="flex flex-col items-center px-5 py-2 text-on-surface-variant hover:text-secondary" href="/AnalysisScreen.html">
+    <span class="material-symbols-outlined mb-1">insights</span>
+    <span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Analysis</span>
+  </a>
+  <a class="flex flex-col items-center px-5 py-2 bg-primary text-white rounded-xl" href="/ImportSync.html">
+    <span class="material-symbols-outlined mb-1">publish</span>
+    <span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Import</span>
+  </a>
+  <a class="flex flex-col items-center px-5 py-2 text-on-surface-variant hover:text-secondary" href="/Buckets.html">
+    <span class="material-symbols-outlined mb-1">inventory_2</span>
+    <span class="font-headline text-[11px] font-semibold uppercase tracking-wider">Buckets</span>
+  </a>
+</nav>
+
+<script src="/js/api.js"></script>
+<script>
+  // ── State ─────────────────────────────────────────────────────────────────
+  let allTransactions = [];   // unassigned transactions from GET /import/pending
+  let allBuckets      = [];   // all active buckets from GET /buckets
+  let staged          = {};   // { transactionId (string) -> bucketId (number) }
+  let selectedTxnId   = null; // for tap-to-select on touch
+  let totalPending    = 0;    // total from API (may be > 200 if paginated)
+  const isTouch       = 'ontouchstart' in window;
+
+  // ── Init ──────────────────────────────────────────────────────────────────
+  async function init() {
+    await Promise.all([loadTransactions(), loadBuckets()]);
+    if (totalPending === 0) {
+      showEmptyState();
+      return;
+    }
+    renderTransactions();
+    renderBuckets();
+    updateProgress();
+  }
+
+  async function loadTransactions() {
+    const res = await apiFetch('/import/pending?limit=200&offset=0');
+    if (!res || !res.ok) return;
+    const data = await res.json();
+    allTransactions = data.data || [];
+    totalPending    = data.total || 0;
+  }
+
+  async function loadBuckets() {
+    const res = await apiFetch('/buckets');
+    if (!res || !res.ok) return;
+    const data = await res.json();
+    allBuckets = (data || []).filter(b => !b.isArchived);
+  }
+
+  // ── Render ────────────────────────────────────────────────────────────────
+  function renderTransactions() {
+    const list = document.getElementById('txn-list');
+
+    if (allTransactions.length === 0) {
+      showEmptyState();
+      return;
+    }
+
+    list.innerHTML = allTransactions.map(t => {
+      const isStaged  = !!staged[t.id];
+      const isNeg     = t.amount < 0;
+      const amtClass  = isNeg ? 'text-error' : 'text-green-600';
+
+      if (isStaged) {
+        const bucket = allBuckets.find(b => b.id === staged[t.id]);
+        return `
+          <div class="txn-card staged bg-surface border border-outline-variant/20 rounded-2xl p-4
+                      flex items-center gap-3 select-none"
+               data-id="${t.id}">
+            <div class="flex-1 min-w-0">
+              <p class="font-bold text-secondary/50 truncate">${esc(t.merchant)}</p>
+              <p class="text-xs text-primary font-semibold flex items-center gap-1">
+                <span class="material-symbols-outlined" style="font-size:12px">arrow_forward</span>
+                ${bucket ? esc(bucket.name) : 'Bucket'}
+              </p>
+            </div>
+            <span class="font-bold text-sm flex-shrink-0 ${amtClass} opacity-50">${formatCents(t.amount)}</span>
+            <button class="delete-txn w-7 h-7 rounded-full hover:bg-error/10 flex items-center justify-center transition-colors flex-shrink-0" data-id="${t.id}" title="Delete transaction">
+              <span class="material-symbols-outlined text-on-surface-variant/50" style="font-size:17px">delete</span>
+            </button>
+            <button class="clear-staged w-7 h-7 rounded-full hover:bg-error/10 flex items-center justify-center transition-colors flex-shrink-0" data-id="${t.id}" title="Clear assignment">
+              <span class="material-symbols-outlined text-on-surface-variant/60" style="font-size:18px">close</span>
+            </button>
+          </div>`;
+      }
+
+      const draggable = isTouch ? '' : 'draggable="true"';
+      return `
+        <div class="txn-card bg-surface border border-outline-variant/20 rounded-2xl p-4
+                    flex items-center gap-3 select-none transition-all
+                    ${isTouch ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'}"
+             ${draggable}
+             data-id="${t.id}">
+          ${!isTouch ? `<span class="material-symbols-outlined text-on-surface-variant/30 text-xl flex-shrink-0"
+               style="font-variation-settings:'wght' 300">drag_indicator</span>` : ''}
+          <div class="flex-1 min-w-0">
+            <p class="font-bold text-secondary truncate">${esc(t.merchant)}</p>
+            <p class="text-xs text-on-surface-variant">${formatDate(t.date)}</p>
+          </div>
+          <span class="font-bold text-sm flex-shrink-0 ${amtClass}">${formatCents(t.amount)}</span>
+          <button class="delete-txn w-7 h-7 rounded-full hover:bg-error/10 flex items-center justify-center transition-colors flex-shrink-0" data-id="${t.id}" title="Delete transaction">
+            <span class="material-symbols-outlined text-on-surface-variant/50" style="font-size:17px">delete</span>
+          </button>
+        </div>`;
+    }).join('');
+
+    // Delete buttons (both staged and un-staged)
+    list.querySelectorAll('.delete-txn').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        confirmDeleteTxn(btn.dataset.id);
+      });
+    });
+
+    // Clear buttons on staged cards
+    list.querySelectorAll('.clear-staged').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        unstageAssignment(btn.dataset.id);
+      });
+    });
+
+    // Events on un-staged cards only
+    list.querySelectorAll('.txn-card:not(.staged)').forEach(card => {
+      const txnId = card.dataset.id;
+
+      if (!isTouch) {
+        card.addEventListener('dragstart', e => {
+          e.dataTransfer.setData('text/plain', txnId);
+          e.dataTransfer.effectAllowed = 'move';
+          card.classList.add('dragging');
+        });
+        card.addEventListener('dragend', () => card.classList.remove('dragging'));
+      }
+
+      card.addEventListener('click', () => {
+        if (selectedTxnId === txnId) {
+          selectedTxnId = null;
+          card.classList.remove('selected');
+        } else {
+          document.querySelectorAll('.txn-card.selected').forEach(c => c.classList.remove('selected'));
+          selectedTxnId = txnId;
+          card.classList.add('selected');
+        }
+      });
+    });
+  }
+
+  function renderBuckets() {
+    const list = document.getElementById('bucket-list');
+
+    if (allBuckets.length === 0) {
+      list.innerHTML = `
+        <div class="bg-surface border border-outline-variant/20 rounded-2xl p-6 text-center">
+          <span class="material-symbols-outlined text-3xl text-on-surface-variant mb-2 block">inventory_2</span>
+          <p class="text-on-surface-variant text-sm mb-3">No buckets yet.</p>
+          <a href="/Buckets.html" class="text-primary font-bold text-sm hover:underline">Create buckets first →</a>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = allBuckets.map(b => {
+      const color  = b.color || '#4b0082';
+      const icon   = b.icon  || 'wallet';
+      const staged_count = Object.values(staged).filter(bid => bid === b.id).length;
+      const badgeHidden  = staged_count === 0 ? 'hidden' : '';
+      return `
+        <div class="bucket-drop bg-surface border border-outline-variant/20 rounded-2xl p-4
+                    flex items-center gap-3 cursor-pointer transition-all"
+             data-bucket-id="${b.id}">
+          <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+               style="background:${color}22">
+            <span class="material-symbols-outlined" style="color:${color}">${esc(icon)}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="font-bold text-secondary truncate">${esc(b.name)}</p>
+            <p class="text-xs text-on-surface-variant capitalize">${b.type}</p>
+          </div>
+          <span class="staged-badge ${badgeHidden} bg-primary text-on-primary text-xs font-bold
+                       w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0"
+                data-bucket-id="${b.id}">${staged_count || ''}</span>
+        </div>`;
+    }).join('');
+
+    // Attach drop + click events
+    list.querySelectorAll('.bucket-drop').forEach(bucket => {
+      const bucketId = Number(bucket.dataset.bucketId);
+
+      if (!isTouch) {
+        bucket.addEventListener('dragover', e => {
+          e.preventDefault();
+          e.dataTransfer.dropEffect = 'move';
+          bucket.classList.add('drag-over');
+        });
+        bucket.addEventListener('dragleave', e => {
+          // Only remove if leaving the bucket element itself (not a child)
+          if (!bucket.contains(e.relatedTarget)) bucket.classList.remove('drag-over');
+        });
+        bucket.addEventListener('drop', e => {
+          e.preventDefault();
+          bucket.classList.remove('drag-over');
+          const txnId = e.dataTransfer.getData('text/plain');
+          if (txnId) stageAssignment(txnId, bucketId);
+        });
+      }
+
+      bucket.addEventListener('click', () => {
+        if (!selectedTxnId) return;
+        const txnId = selectedTxnId;
+        selectedTxnId = null;
+        document.querySelectorAll('.txn-card.selected').forEach(c => c.classList.remove('selected'));
+        stageAssignment(txnId, bucketId);
+      });
+    });
+  }
+
+  // ── Core staging logic ────────────────────────────────────────────────────
+  function stageAssignment(txnId, bucketId) {
+    staged[txnId] = bucketId;
+    selectedTxnId = null;
+    updateBucketBadge(bucketId);
+    updateProgress();
+    renderTransactions();
+  }
+
+  function unstageAssignment(txnId) {
+    const prevBucketId = staged[txnId];
+    if (!prevBucketId) return;
+    delete staged[txnId];
+    selectedTxnId = null;
+    updateBucketBadge(prevBucketId);
+    updateProgress();
+    renderTransactions();
+  }
+
+  // ── Delete with inline confirmation ──────────────────────────────────────
+  function confirmDeleteTxn(txnId) {
+    const card = document.querySelector(`.txn-card[data-id="${txnId}"]`);
+    if (!card) return;
+    const t = allTransactions.find(tx => String(tx.id) === String(txnId));
+    if (!t) return;
+
+    card.innerHTML = `
+      <div class="flex items-center justify-between w-full gap-3">
+        <div class="flex-1 min-w-0">
+          <p class="text-sm font-bold text-secondary/70 truncate">${esc(t.merchant)}</p>
+          <p class="text-xs text-error font-semibold">Delete permanently?</p>
+        </div>
+        <div class="flex items-center gap-2 flex-shrink-0">
+          <button class="del-confirm text-xs font-bold text-white bg-error rounded-lg px-3 py-1.5 hover:opacity-90 transition-opacity">Delete</button>
+          <button class="del-cancel text-xs font-bold text-on-surface-variant border border-outline-variant/30 rounded-lg px-3 py-1.5 hover:bg-container-low transition-colors">Cancel</button>
+        </div>
+      </div>`;
+
+    card.querySelector('.del-confirm').addEventListener('click', async () => {
+      const res = await apiFetch(`/transactions/${txnId}`, { method: 'DELETE' });
+      if (!res || res.status !== 204) {
+        showToast('Delete failed', 'error');
+        renderTransactions();
+        return;
+      }
+      const prevBucketId = staged[txnId];
+      delete staged[txnId];
+      allTransactions = allTransactions.filter(tx => String(tx.id) !== String(txnId));
+      totalPending = Math.max(0, totalPending - 1);
+      if (prevBucketId) updateBucketBadge(prevBucketId);
+      updateProgress();
+      if (allTransactions.length === 0 && Object.keys(staged).length === 0) {
+        showEmptyState();
+      } else {
+        renderTransactions();
+        renderBuckets();
+      }
+      showToast('Transaction deleted');
+    });
+
+    card.querySelector('.del-cancel').addEventListener('click', () => renderTransactions());
+  }
+
+  function updateBucketBadge(bucketId) {
+    const count = Object.values(staged).filter(bid => bid === bucketId).length;
+    const badge = document.querySelector(`.staged-badge[data-bucket-id="${bucketId}"]`);
+    if (!badge) return;
+    if (count === 0) {
+      badge.classList.add('hidden');
+      badge.textContent = '';
+    } else {
+      badge.classList.remove('hidden');
+      badge.textContent = count;
+    }
+  }
+
+  function updateProgress() {
+    const categorized = Object.keys(staged).length;
+    const total       = totalPending;
+    const pct         = total > 0 ? Math.round(categorized / total * 100) : 0;
+
+    document.getElementById('progress-label').textContent =
+      `${categorized} of ${total} categorized`;
+    document.getElementById('progress-pct').textContent = `${pct}%`;
+    document.getElementById('progress-bar').style.width  = `${pct}%`;
+    document.getElementById('header-count').textContent  =
+      categorized > 0 ? `${categorized}/${total}` : `${total} pending`;
+
+    const saveBtn = document.getElementById('save-btn');
+    document.getElementById('save-label').textContent =
+      `Save ${categorized} assignment${categorized !== 1 ? 's' : ''}`;
+    if (categorized > 0) {
+      saveBtn.classList.remove('hidden');
+    } else {
+      saveBtn.classList.add('hidden');
+    }
+  }
+
+  function showEmptyState() {
+    document.getElementById('panels').classList.add('hidden');
+    document.getElementById('progress-section').classList.add('hidden');
+    document.getElementById('empty-state').classList.remove('hidden');
+    document.getElementById('save-btn').classList.add('hidden');
+    document.getElementById('header-count').textContent = '';
+    document.querySelector('.drag-hint')?.classList.add('hidden');
+    document.querySelector('.touch-hint')?.classList.add('hidden');
+  }
+
+  // ── Save ──────────────────────────────────────────────────────────────────
+  document.getElementById('save-btn').addEventListener('click', async () => {
+    const assignments = Object.entries(staged).map(([txnId, bucketId]) => ({
+      transactionId: Number(txnId),
+      bucketId:      Number(bucketId),
+    }));
+    if (!assignments.length) return;
+
+    const saveBtn   = document.getElementById('save-btn');
+    const saveLabel = document.getElementById('save-label');
+
+    saveBtn.disabled   = true;
+    saveLabel.textContent = 'Saving…';
+
+    let res;
+    try {
+      res = await apiFetch('/transactions/bulk-assign', {
+        method: 'POST',
+        body: { assignments },
+      });
+    } catch (err) {
+      showToast('Network error — please try again.', 'error');
+      saveBtn.disabled = false;
+      saveLabel.textContent = `Save ${assignments.length} assignment${assignments.length !== 1 ? 's' : ''}`;
+      return;
+    }
+
+    saveBtn.disabled = false;
+
+    if (!res || !res.ok) {
+      let errMsg = 'Save failed.';
+      try { const j = await res.json(); errMsg = j.error || errMsg; } catch {}
+      showToast(errMsg, 'error');
+      saveLabel.textContent = `Save ${assignments.length} assignment${assignments.length !== 1 ? 's' : ''}`;
+      return;
+    }
+
+    const result = await res.json();
+    const count  = assignments.length;
+    showToast(`${count} transaction${count !== 1 ? 's' : ''} categorized`, 'success');
+
+    // Remove saved transactions from local list and clear staged map
+    const savedIds = new Set(assignments.map(a => String(a.transactionId)));
+    allTransactions = allTransactions.filter(t => !savedIds.has(String(t.id)));
+    staged = {};
+
+    if (result.remainingUnassigned > 0) {
+      // There are still more — reload to get the next batch
+      await loadTransactions();
+      totalPending = result.remainingUnassigned;
+      renderTransactions();
+      renderBuckets();
+      updateProgress();
+    } else {
+      showEmptyState();
+    }
+  });
+
+  // ── Bootstrap ─────────────────────────────────────────────────────────────
+  init();
+</script>
+</body>
+</html>

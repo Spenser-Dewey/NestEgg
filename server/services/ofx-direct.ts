@@ -46,6 +46,21 @@ export const INSTITUTIONS: OFXInstitution[] = [
   // add their OFX URL from your bank's online banking settings page.
 ];
 
+// ── SGML escaping ─────────────────────────────────────────────────────────────
+
+/**
+ * Escapes the five XML/SGML special characters so user-supplied values
+ * (credentials, account IDs, institution names) cannot break the envelope.
+ */
+function sgml(s: string): string {
+  return s
+    .replace(/&/g,  "&amp;")
+    .replace(/</g,  "&lt;")
+    .replace(/>/g,  "&gt;")
+    .replace(/"/g,  "&quot;")
+    .replace(/'/g,  "&apos;");
+}
+
 // ── OFX request builder ────────────────────────────────────────────────────────
 
 interface OFXRequestOptions {
@@ -72,8 +87,8 @@ function buildOfxRequest(opts: OFXRequestOptions): string {
   const isCreditCard = opts.acctType === "CREDITLINE";
 
   const acctBlock = isCreditCard
-    ? `<CCACCTFROM><ACCTID>${opts.accountId}</ACCTID></CCACCTFROM>`
-    : `<BANKACCTFROM><ACCTID>${opts.accountId}</ACCTID><ACCTTYPE>${opts.acctType}</ACCTTYPE></BANKACCTFROM>`;
+    ? `<CCACCTFROM><ACCTID>${sgml(opts.accountId)}</ACCTID></CCACCTFROM>`
+    : `<BANKACCTFROM><ACCTID>${sgml(opts.accountId)}</ACCTID><ACCTTYPE>${sgml(opts.acctType)}</ACCTTYPE></BANKACCTFROM>`;
 
   const inctran = `<INCTRAN><DTSTART>${opts.dtStart}</DTSTART><INCLUDE>Y</INCLUDE></INCTRAN>`;
 
@@ -86,10 +101,10 @@ function buildOfxRequest(opts: OFXRequestOptions): string {
   const signon =
     `<SIGNONMSGSRQV1><SONRQ>` +
     `<DTCLIENT>${dtClient}</DTCLIENT>` +
-    `<USERID>${opts.username}</USERID>` +
-    `<USERPASS>${opts.password}</USERPASS>` +
+    `<USERID>${sgml(opts.username)}</USERID>` +
+    `<USERPASS>${sgml(opts.password)}</USERPASS>` +
     `<LANGUAGE>ENG</LANGUAGE>` +
-    `<FI><ORG>${opts.fiOrg}</ORG><FID>${opts.fiId}</FID></FI>` +
+    `<FI><ORG>${sgml(opts.fiOrg)}</ORG><FID>${sgml(opts.fiId)}</FID></FI>` +
     `<APPID>QWIN</APPID><APPVER>2700</APPVER>` +
     `</SONRQ></SIGNONMSGSRQV1>`;
 

@@ -264,4 +264,65 @@ export async function transactionRoutes(app: FastifyInstance) {
 
     return reply.code(204).send();
   });
+
+  /**
+   * POST /transactions/bulk-assign
+   * Bulk-assign unassigned transactions to buckets.
+   * Works across transactions from any import (or manually created).
+   *
+   * Body: { assignments: [{ transactionId, bucketId }] }
+   */
+  app.post<{
+    Body: { assignments: { transactionId: number; bucketId: number }[] };
+  }>("/transactions/bulk-assign", {
+    schema: {
+      body: {
+        type: "object",
+        required: ["assignments"],
+        properties: {
+          assignments: {
+            type: "array",
+            minItems: 1,
+            items: {
+              type: "object",
+              required: ["transactionId", "bucketId"],
+              properties: {
+                transactionId: { type: "integer" },
+                bucketId:      { type: "integer" },
+              },
+            },
+          },
+        },
+      },
+    },
+  }, async (request, reply) => {
+    const uid = userId(request);
+    const { assignments } = request.body;
+
+    for (const { transactionId, bucketId } of assignments) {
+      const [txn] = await db
+        .select()
+        .from(transactions)
+        .where(and(eq(transactions.id, transactionId), eq(transactions.userId, uid)))
+        .limit(1);
+      if (!txn) continue;
+
+      const bucket = await getOwnedBucket(bucketId, uid);
+      if (!bucket || bucket.isArchived) continue;
+
+      const bucketPeriodId = await resolvePeriodId(bucketId, bucket.type, txn.date);
+
+      await db
+        .update(transactions)
+        .set({ bucketId, bucketPeriodId })
+        .where(eq(transactions.id, transactionId));
+    }
+
+    const [{ remaining }] = await db
+      .select({ remaining: sql<number>`COUNT(*)` })
+      .from(transactions)
+      .where(and(eq(transactions.userId, uid), sql`${transactions.bucketId} IS NULL`));
+
+    return reply.send({ ok: true, assigned: assignments.length, remainingUnassigned: Number(remaining) });
+  });
 }

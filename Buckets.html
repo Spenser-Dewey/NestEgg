@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
 <title>Buckets - Nest Egg</title>
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
@@ -135,11 +136,19 @@
             class="mt-1 w-full border border-outline-variant rounded-xl px-4 py-3 text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40"/>
         </div>
       </div>
-      <div class="grid grid-cols-2 gap-3">
+      <div class="space-y-3">
         <div>
-          <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Icon (Material Symbol)</label>
-          <input id="f-icon" type="text" maxlength="64" placeholder="e.g. shopping_basket"
-            class="mt-1 w-full border border-outline-variant rounded-xl px-4 py-3 text-secondary focus:outline-none focus:ring-2 focus:ring-primary/40"/>
+          <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Icon</label>
+          <input type="hidden" id="f-icon"/>
+          <button type="button" id="icon-picker-trigger"
+            class="mt-1 w-full border border-outline-variant rounded-xl px-4 py-3 text-left flex items-center gap-3 hover:bg-container-low transition-colors focus:outline-none focus:ring-2 focus:ring-primary/40">
+            <span id="icon-preview" class="material-symbols-outlined text-primary">category</span>
+            <span id="icon-preview-label" class="text-sm text-on-surface-variant flex-1">Pick an icon…</span>
+            <span class="material-symbols-outlined text-on-surface-variant" style="font-size:18px">expand_more</span>
+          </button>
+          <div id="icon-picker-panel"
+            class="hidden mt-1 border border-outline-variant rounded-2xl bg-surface p-3 grid grid-cols-8 gap-1 max-h-44 overflow-y-auto shadow-lg">
+          </div>
         </div>
         <div>
           <label class="text-xs font-bold uppercase tracking-wider text-on-surface-variant">Color</label>
@@ -333,19 +342,63 @@ async function openDetail(id) {
     txnEl.innerHTML = b.recentTransactions.map(t => {
       const isCredit = t.amount > 0;
       return `
-      <div class="flex items-center justify-between py-2 border-b border-outline-variant/10 last:border-0">
-        <div>
-          <p class="font-headline font-bold text-secondary text-sm">${esc(t.merchant)}</p>
+      <div class="txn-row flex items-center justify-between py-2 border-b border-outline-variant/10 last:border-0 gap-3" data-txn-id="${t.id}" data-merchant="${esc(t.merchant)}">
+        <div class="flex-1 min-w-0">
+          <p class="font-headline font-bold text-secondary text-sm truncate">${esc(t.merchant)}</p>
           <p class="text-xs text-on-surface-variant">${formatDate(t.date)}</p>
         </div>
-        <p class="font-headline font-bold text-sm ${isCredit ? "text-primary" : "text-secondary"}">
+        <p class="font-headline font-bold text-sm flex-shrink-0 ${isCredit ? "text-primary" : "text-secondary"}">
           ${isCredit ? "+" : ""}${formatCents(t.amount)}
         </p>
+        <button class="delete-txn-btn w-6 h-6 rounded-full hover:bg-error/10 flex items-center justify-center transition-colors flex-shrink-0" data-txn-id="${t.id}" title="Delete transaction">
+          <span class="material-symbols-outlined text-on-surface-variant/40 hover:text-error transition-colors" style="font-size:16px">delete</span>
+        </button>
       </div>`;
     }).join("");
+
+    txnEl.querySelectorAll(".delete-txn-btn").forEach(btn => {
+      btn.addEventListener("click", e => {
+        e.stopPropagation();
+        deleteBucketTransaction(btn.dataset.txnId, txnEl);
+      });
+    });
   }
 
   document.getElementById("detail-modal").classList.remove("hidden");
+}
+
+function deleteBucketTransaction(txnId, container) {
+  const row = container.querySelector(`[data-txn-id="${txnId}"]`);
+  if (!row) return;
+  const merchant = row.dataset.merchant || "this transaction";
+
+  // Show inline confirm, replacing just this row's content
+  row.innerHTML = `
+    <div class="flex items-center justify-between w-full gap-3 py-1">
+      <div class="flex-1 min-w-0">
+        <p class="text-sm font-bold text-secondary/70 truncate">${merchant}</p>
+        <p class="text-xs text-error font-semibold">Delete permanently?</p>
+      </div>
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button class="del-confirm text-xs font-bold text-white bg-error rounded-lg px-3 py-1.5 hover:opacity-90 transition-opacity">Delete</button>
+        <button class="del-cancel text-xs font-bold text-on-surface-variant border border-outline-variant/20 rounded-lg px-3 py-1.5 hover:bg-container-low transition-colors">Cancel</button>
+      </div>
+    </div>`;
+
+  row.querySelector(".del-confirm").addEventListener("click", async () => {
+    const res = await apiFetch(`/transactions/${txnId}`, { method: "DELETE" });
+    if (!res || res.status !== 204) {
+      showToast("Delete failed", "error");
+      await openDetail(currentDetailId);
+      return;
+    }
+    showToast("Transaction deleted");
+    await openDetail(currentDetailId); // refresh bucket summary + list
+  });
+
+  row.querySelector(".del-cancel").addEventListener("click", async () => {
+    await openDetail(currentDetailId); // simplest way to restore without re-caching
+  });
 }
 
 document.getElementById("detail-close").onclick = () =>
@@ -374,6 +427,7 @@ function openNewModal() {
   document.getElementById("edit-bucket-id").value = "";
   document.getElementById("bucket-form").reset();
   document.getElementById("f-color").value = "#4b0082";
+  window._setPickerIcon(null);
   toggleTypeFields("spending");
   document.getElementById("form-error").classList.add("hidden");
   document.getElementById("bucket-modal").classList.remove("hidden");
@@ -384,7 +438,7 @@ function openEditModal(b) {
   document.getElementById("edit-bucket-id").value = b.id;
   document.getElementById("f-name").value = b.name;
   document.getElementById("f-type").value = b.type;
-  document.getElementById("f-icon").value = b.icon ?? "";
+  window._setPickerIcon(b.icon ?? null);
   document.getElementById("f-color").value = b.color ?? "#4b0082";
   if (b.type === "spending") {
     document.getElementById("f-monthly-limit").value = ((b.monthlyLimit ?? 0) / 100).toFixed(2);
@@ -454,6 +508,92 @@ document.getElementById("bucket-form").onsubmit = async (e) => {
   showToast(isEdit ? "Bucket updated" : "Bucket created");
   await loadBuckets();
 };
+
+// ── Icon picker ───────────────────────────────────────────────────────────────
+const ICONS = [
+  // Finance
+  "wallet", "savings", "payments", "credit_card", "account_balance", "attach_money",
+  "trending_up", "receipt_long", "currency_exchange", "price_check",
+  // Shopping
+  "shopping_basket", "shopping_cart", "local_grocery_store", "storefront", "redeem",
+  // Food & drink
+  "restaurant", "coffee", "local_bar", "wine_bar", "fastfood",
+  // Transport
+  "directions_car", "local_gas_station", "flight", "train", "bicycle", "electric_bolt",
+  // Home
+  "home", "house", "bed", "cleaning_services", "water_drop",
+  // Health & fitness
+  "medical_services", "fitness_center", "health_and_safety", "favorite", "spa",
+  // Entertainment
+  "sports_esports", "movie", "music_note", "tv", "sports",
+  // Work & education
+  "work", "school", "laptop", "business_center", "build",
+  // Life
+  "child_care", "pets", "celebration", "cake", "volunteer_activism",
+  // Other
+  "phone", "wifi", "subscriptions", "checkroom", "beach_access",
+];
+
+(function initIconPicker() {
+  const panel    = document.getElementById("icon-picker-panel");
+  const trigger  = document.getElementById("icon-picker-trigger");
+  const hiddenIn = document.getElementById("f-icon");
+  const preview  = document.getElementById("icon-preview");
+  const previewLabel = document.getElementById("icon-preview-label");
+
+  // Build grid once
+  panel.innerHTML = ICONS.map(name => `
+    <button type="button" data-icon="${name}"
+      class="icon-opt w-9 h-9 flex items-center justify-center rounded-xl hover:bg-primary/10 transition-colors focus:outline-none"
+      title="${name}">
+      <span class="material-symbols-outlined text-primary" style="font-size:20px">${name}</span>
+    </button>`).join("");
+
+  function selectIcon(name) {
+    hiddenIn.value = name;
+    preview.textContent = name;
+    previewLabel.textContent = name;
+    previewLabel.classList.remove("text-on-surface-variant");
+    previewLabel.classList.add("text-secondary");
+    // Highlight selected
+    panel.querySelectorAll(".icon-opt").forEach(btn => {
+      btn.classList.toggle("bg-primary/10", btn.dataset.icon === name);
+    });
+  }
+
+  panel.addEventListener("click", (e) => {
+    const btn = e.target.closest(".icon-opt");
+    if (!btn) return;
+    selectIcon(btn.dataset.icon);
+    panel.classList.add("hidden");
+  });
+
+  trigger.addEventListener("click", () => {
+    panel.classList.toggle("hidden");
+  });
+
+  // Close panel when clicking outside
+  document.addEventListener("click", (e) => {
+    if (!trigger.contains(e.target) && !panel.contains(e.target)) {
+      panel.classList.add("hidden");
+    }
+  });
+
+  // Expose so modal open functions can sync the picker state
+  window._setPickerIcon = (name) => {
+    if (name && ICONS.includes(name)) {
+      selectIcon(name);
+    } else {
+      hiddenIn.value = name ?? "";
+      preview.textContent = name || "category";
+      previewLabel.textContent = name || "Pick an icon…";
+      previewLabel.classList.add("text-on-surface-variant");
+      previewLabel.classList.remove("text-secondary");
+      panel.querySelectorAll(".icon-opt").forEach(btn => btn.classList.remove("bg-primary/10"));
+    }
+    panel.classList.add("hidden");
+  };
+})();
 
 // ── Deep-link: ?id=X opens detail immediately ────────────────────────────────
 async function init() {

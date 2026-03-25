@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 import { db } from "../db/client";
 import { users, settings } from "../db/schema";
 import { eq, count } from "drizzle-orm";
+import { nowTs } from "../utils/helpers";
 
 const BCRYPT_ROUNDS = 12;
 
@@ -52,7 +53,7 @@ export async function authRoutes(app: FastifyInstance) {
 
     const [user] = await db
       .insert(users)
-      .values({ email, passwordHash, createdAt: Date.now() })
+      .values({ email, passwordHash, createdAt: nowTs() })
       .returning({ id: users.id });
 
     // Create default settings row for the new user
@@ -69,6 +70,9 @@ export async function authRoutes(app: FastifyInstance) {
   app.post<{
     Body: { email: string; password: string };
   }>("/auth/login", {
+    config: {
+      rateLimit: { max: 10, timeWindow: "15 minutes" },
+    },
     schema: {
       body: {
         type: "object",
